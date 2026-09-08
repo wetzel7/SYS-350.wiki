@@ -2,19 +2,17 @@
 
 # SYS-350 Module 1: Enterprise Virtualization — Lab Tasks
 
-This page walks through every task from Module 1 on hypervisors, KVM, virt-install, snapshots, and Docker.
+This page walks through every hands-on task from the Module 1 slides on hypervisors, KVM, virt-install, snapshots, and Docker.
 
 ## Task 1: Verify KVM Kernel Module and CPU Support
 
-Before doing anything else, confirm that the KVM kernel modules are present on the system.
+Confirm that the KVM kernel modules are loaded and that the processor exposes virtualization extensions.
 
 ```bash
+# Check if KVM modules are loaded
 lsmod | grep kvm
-```
 
-Next confirm that the processor itself exposes virtualization extensions.
-
-```bash
+# Check processor virtualization support
 grep -E 'vmx|svm' /proc/cpuinfo | head -5
 ```
 
@@ -25,6 +23,7 @@ If either command returns no output, virtualization support is either missing fr
 Before installing KVM, verify that the CPU supports Intel VT-x or AMD-V and that the flags are visible to the operating system.
 
 ```bash
+# Check for virtualization support in CPU flags
 grep -c -E '(vmx|svm)' /proc/cpuinfo
 ```
 
@@ -32,59 +31,45 @@ The result should be a number greater than 0, corresponding to one match per CPU
 
 ## Task 3: Install KVM on Ubuntu Server
 
-Update the package index and install the full KVM toolchain, including libvirt, virt-manager, and Cockpit.
+Install the KVM toolchain, add the current user to the required groups, enable the libvirtd service, and confirm the installation.
 
 ```bash
+# Update package index and install KVM packages
 sudo apt update
 sudo apt install -y qemu-system-x86 libvirt-daemon-system libvirt-clients bridge-utils virtinst virt-manager cockpit cockpit-machines
-```
 
-Add the current user to the libvirt and kvm groups so that virsh commands can run without sudo.
-
-```bash
+# Add your user to the libvirt group
 sudo usermod -aG libvirt $USER
 sudo usermod -aG kvm $USER
-```
 
-Start and enable the libvirtd service.
-
-```bash
+# Start and enable the libvirtd service
 sudo systemctl enable --now libvirtd
-```
 
-Confirm the installation by listing all defined virtual machines.
-
-```bash
+# Verify installation
 virsh list --all
 ```
 
 ## Task 4: Verify KVM Installation
 
-Once KVM is installed, run kvm-ok to confirm that hardware acceleration is available.
+Run a series of checks to confirm KVM is functioning correctly after installation.
 
 ```bash
+# Check if KVM is available and hardware acceleration is possible
 kvm-ok
-```
 
-The expected output is that /dev/kvm exists and KVM acceleration can be used.
-
-Confirm the kernel modules are still loaded.
-
-```bash
+# Verify kernel modules are loaded
 lsmod | grep kvm
-```
 
-Run a full hardware validation pass to catch any missing dependencies.
-
-```bash
+# Comprehensive hardware validation
 sudo virt-host-validate
 ```
 
 ## Task 5: Create a Linux VM with virt-install
 
-virt-install generates the libvirt XML definition for a new VM and launches the installation process in a single command.
+Use virt-install to generate the libvirt XML definition for a new VM and launch the installation process.
 
 ```bash
+# Essential flags for virt-install
 virt-install \
   --name vm-name \
   --ram 2048 \
@@ -101,86 +86,53 @@ Always include format=qcow2 in the --disk option. Leaving it out defaults to raw
 
 ## Task 6: Create a Snapshot Before an Upgrade
 
-Before taking a snapshot, shut down the VM.
-
-Create a named, described snapshot of the VM's disk.
+Before taking a snapshot, shut down the VM. Then create, list, revert, and delete a snapshot as needed.
 
 ```bash
+# Create a snapshot of a running VM's disk
 virsh snapshot-create-as --domain ubuntu-server --name "pre-upgrade" --description "Snapshot before system upgrade"
-```
 
-List all snapshots currently associated with the VM.
-
-```bash
+# List snapshots for a VM
 virsh snapshot-list ubuntu-server
-```
 
-If the upgrade fails, revert the VM back to the pre-upgrade snapshot.
-
-```bash
+# Revert to a snapshot
 virsh snapshot-revert ubuntu-server --snapshotname "pre-upgrade"
-```
 
-Once the snapshot is no longer needed, delete it to reclaim disk space.
-
-```bash
+# Delete a snapshot
 virsh snapshot-delete ubuntu-server --snapshotname "pre-upgrade"
 ```
 
 ## Task 7: Essential Docker Commands
 
-Install Docker and the Compose plugin.
+Install Docker, pull an image, run a container, inspect it, and clean it up.
 
 ```bash
+# Install Docker
 sudo apt install docker.io docker-compose-v2
-```
 
-Pull the nginx image from the default registry.
-
-```bash
+# Pull an image from a registry
 docker pull nginx:latest
-```
 
-Run the container in detached mode with a port mapping and a read-only bind mount.
-
-```bash
+# Run a container (detached, with port mapping)
 docker run -d --name web-server -p 8080:80 -v /data/nginx/html:/usr/share/nginx/html:ro nginx:latest
-```
 
-List running containers.
-
-```bash
+# List running containers
 docker ps
-```
 
-List all containers, including stopped ones.
-
-```bash
+# List all containers (including stopped)
 docker ps -a
-```
 
-Follow the container's logs in real time.
-
-```bash
+# View container logs
 docker logs -f web-server
-```
 
-Open an interactive shell inside the running container.
-
-```bash
+# Execute a command in a running container
 docker exec -it web-server /bin/bash
-```
 
-Stop and remove the container once it's no longer needed.
-
-```bash
+# Stop and remove a container
 docker stop web-server
 docker rm web-server
-```
 
-Remove the underlying image.
-
-```bash
+# Remove an image
 docker rmi nginx:latest
 ```
 
@@ -188,33 +140,20 @@ docker rmi nginx:latest
 
 This task assumes the three-tier docker-compose.yml file (web, app, and db services) has already been created in the working directory.
 
-Start all services defined in the file in the background.
-
 ```bash
+# Start all services defined in docker-compose.yml
 docker compose up -d
-```
 
-Check the status of each running service.
-
-```bash
+# View running services
 docker compose ps
-```
 
-Follow the combined logs of every service.
-
-```bash
+# View logs for all services
 docker compose logs -f
-```
 
-Stop and remove all containers and networks created by the compose file.
-
-```bash
+# Stop and remove all services
 docker compose down
-```
 
-Stop and remove everything, including named volumes.
-
-```bash
+# Stop and remove including volumes
 docker compose down -v
 ```
 
