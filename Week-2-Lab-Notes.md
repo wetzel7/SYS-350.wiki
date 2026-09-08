@@ -157,9 +157,13 @@ docker compose down
 docker compose down -v
 ```
 
-1. What did you like the most about this exercise?
+> formatted with claude
 
-2. 1. What did you like the least about this exercise?
+1. What did you like the most about this exercise?
+I enjoyed troubleshooting the cockpit page when it wasn't working and getting that up and running, as well as the focus on making sure we're aware of the environment we're working in. Seeing the actual server that machines run on in Freeman was very cool, as well as starting to make our own.
+
+2. What did you like the least about this exercise?
+I found some of it repetitive to things I've learned about previously but nothing majorly awful about the assignment
 
 <img width="405" height="125" alt="image" src="https://github.com/user-attachments/assets/5afb686b-9c55-4a0c-93f1-7a8f04a76a36" />
 <img width="1348" height="834" alt="image" src="https://github.com/user-attachments/assets/0d3170c6-4191-4787-80a3-21306392d4c7" />
