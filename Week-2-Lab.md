@@ -1,6 +1,4 @@
-# SYS-350 Lab 01: Enterprise Virtualization (KVM & Docker)
-
-This page documents each required task for Lab 01, including the exact commands used and the verification step that proves the task was completed successfully.
+# SYS-350 Lab 01: Enterprise Virtualization 
 
 ## Creating a KVM VM
 
@@ -87,7 +85,7 @@ Use `virsh shutdown` for a graceful stop whenever possible, and reserve `virsh d
 <img width="667" height="677" alt="image" src="https://github.com/user-attachments/assets/bd6e95da-4d71-417e-b38b-d0b53ed8a123" />
 
 
-## Task 3: KVM VM Snapshots and Recovery
+## KVM VM Snapshots and Recovery
 
 Shut the VM down before taking a snapshot.
 
@@ -126,7 +124,7 @@ virsh start ubuntu-server
 <img width="794" height="203" alt="image" src="https://github.com/user-attachments/assets/40cee1e5-89c9-45d2-b539-81b547ad0094" />
 
 
-## Task 4: Create and Run a Docker Container
+## Create and Run a Docker Container
 
 Install Docker and pull an image.
 
@@ -167,9 +165,8 @@ docker ps -a
 
 <img width="944" height="319" alt="{3F6957F2-F812-4A66-ACDF-AA4EABEB8509}" src="https://github.com/user-attachments/assets/a469ee1a-7db8-4eca-b836-1150af2557fa" />
 
-## Task 5: Docker Snapshot and Recovery
+## Docker Snapshot and Recovery
 
-Start from the running container created in Task 4, or start a fresh one, and create a file inside it to represent data that must survive the backup and restore process.
 
 ```bash
 docker exec -it web-server sh -c "echo lab-data > /usr/share/nginx/html/proof.txt"
@@ -215,3 +212,11 @@ docker exec -it web-server-restored cat /usr/share/nginx/html/proof.txt
 ```
 
 <img width="841" height="50" alt="{F335394B-EACD-4731-8922-C15AAD0763CD}" src="https://github.com/user-attachments/assets/85789cc3-1968-4b8c-a4ed-7283588d8994" />
+
+
+
+1. What did you like the most about this exercise?
+I enjoyed troubleshooting the cockpit page when it wasn't working and getting that up and running, as well as the focus on making sure we're aware of the environment we're working in. Seeing the actual server that machines run on in Freeman was very cool, as well as starting to make our own.
+
+2. What did you like the least about this exercise?
+I found some of it repetitive to things I've learned about previously but nothing majorly awful about the assignment
