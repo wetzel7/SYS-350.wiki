@@ -135,17 +135,27 @@ sudo apt install docker.io docker-compose-v2
 docker pull nginx:latest
 ```
 
+<img width="874" height="289" alt="{B06BA56E-0FF8-4B20-A682-3206BF1D58EB}" src="https://github.com/user-attachments/assets/a61ab135-57ff-4635-8ad3-7b747479cb22" />
+
+<img width="489" height="165" alt="{E250D42A-ED6C-4BC4-9DD9-0EC1D885165D}" src="https://github.com/user-attachments/assets/5fa89cdd-c5e0-4af3-8db5-4ad383912f42" />
+
+
 Run the container with an explicit port mapping and a bind-mounted volume so both options are demonstrated.
 
 ```bash
 docker run -d --name web-server -p 8080:80 -v /data/nginx/html:/usr/share/nginx/html:ro nginx:latest
 ```
 
+<img width="873" height="69" alt="{396C7977-2BB5-4062-86C2-DC430D196D31}" src="https://github.com/user-attachments/assets/5508e8c2-69ed-4c31-8a57-3b249c9b4601" />
+
 Verify the container is running with the correct port and volume configuration.
 
 ```bash
 docker ps
 ```
+
+<img width="960" height="67" alt="{9CAD00BB-688B-4B48-9300-0473EBF2E6F6}" src="https://github.com/user-attachments/assets/c8a4bf9a-5434-41c4-9f8e-7189a9d5636d" />
+
 
 Confirm the container is actually serving content and stop it cleanly when finished.
 
@@ -155,11 +165,7 @@ docker stop web-server
 docker ps -a
 ```
 
-### Screenshot: Running Container With Ports and Volume Verified
-
-Capture a screenshot of `docker ps` showing the container's status, the `8080->80` port mapping, and the mounted volume path, ideally alongside the `curl` output confirming the container actually responds.
-
-![Screenshot of docker ps showing correct port mapping and volume, plus a successful curl response](images/task4-container-verified.png)
+<img width="944" height="319" alt="{3F6957F2-F812-4A66-ACDF-AA4EABEB8509}" src="https://github.com/user-attachments/assets/a469ee1a-7db8-4eca-b836-1150af2557fa" />
 
 ## Task 5: Docker Snapshot and Recovery
 
@@ -170,12 +176,17 @@ docker exec -it web-server sh -c "echo lab-data > /usr/share/nginx/html/proof.tx
 docker exec -it web-server cat /usr/share/nginx/html/proof.txt
 ```
 
+<img width="936" height="67" alt="{B453520B-A381-4C99-B138-13F87189882D}" src="https://github.com/user-attachments/assets/44a7aa3b-f0ca-4def-ab3c-ad98c358d8fe" />
+
+
 Commit the running container's current state to a new image.
 
 ```bash
 docker commit web-server web-server-backup:latest
 docker images
 ```
+
+<img width="763" height="172" alt="{183A8026-FC57-4CB4-BC8E-A9B7507F3462}" src="https://github.com/user-attachments/assets/0cf0774d-853c-4014-9524-6b36ad60e71c" />
 
 Remove the original container entirely.
 
@@ -185,6 +196,8 @@ docker rm web-server
 docker ps -a
 ```
 
+<img width="846" height="138" alt="{4BBF1B9E-13AA-44C0-9E24-DC6F1FC4F727}" src="https://github.com/user-attachments/assets/e957ce98-5063-4a56-aa93-97673aa672f7" />
+
 Recreate a new container from the backup image and confirm it is running.
 
 ```bash
@@ -192,14 +205,13 @@ docker run -d --name web-server-restored -p 8080:80 web-server-backup:latest
 docker ps
 ```
 
+<img width="943" height="123" alt="{A818D080-1981-42DD-A2B0-1DEDF186FE42}" src="https://github.com/user-attachments/assets/962c5361-0651-458e-84e2-3bcf502da188" />
+
+
 Confirm the original data survived by reading the same file back from the restored container.
 
 ```bash
 docker exec -it web-server-restored cat /usr/share/nginx/html/proof.txt
 ```
 
-### Screenshot: Restored Container With Data Confirmed Intact
-
-Capture a screenshot showing the original container removed, the restored container running under a new name in `docker ps`, and the `cat` output proving `proof.txt` survived the commit-and-recreate process unchanged.
-
-![Screenshot of the restored container running with the original proof.txt file confirmed intact](images/task5-recovery-confirmed.png)
+<img width="841" height="50" alt="{F335394B-EACD-4731-8922-C15AAD0763CD}" src="https://github.com/user-attachments/assets/85789cc3-1968-4b8c-a4ed-7283588d8994" />
