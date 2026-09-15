@@ -29,13 +29,13 @@ mkdir ~/terraform-docker && cd ~/terraform-docker
 
 Create `main.tf` with the `terraform` block and `docker` provider.
 
-> [SCREENSHOT: `cat main.tf` showing `required_providers` + `provider "docker" {}`]
+<img width="528" height="256" alt="image" src="https://github.com/user-attachments/assets/ac289cfd-ebe5-4a9b-acc4-abceabf90b0d" />
 
 ### student_name Variable
 
 Add the required `student_name` variable with validation.
 
-> [SCREENSHOT: variable block for `student_name` in main.tf]
+<img width="689" height="174" alt="image" src="https://github.com/user-attachments/assets/8729030b-1705-46e3-bd33-7ee9fa58d388" />
 
 ### Docker Image, Network, Volume, Container Resources
 
@@ -47,7 +47,10 @@ Build out `main.tf` to include, in order:
 - `variable "host_port"` (default 8080, or your `+1` assignment)
 - `output "container_ip"`
 
-> [SCREENSHOT: full `main.tf` contents — e.g. `cat main.tf` or editor view, showing all resources with `${var.student_name}-` prefix]
+<img width="639" height="752" alt="image" src="https://github.com/user-attachments/assets/94f9ffaa-096f-4742-bd61-100093784963" />
+
+<img width="590" height="596" alt="image" src="https://github.com/user-attachments/assets/7ce8db16-f67e-411d-8981-af39c02911d8" />
+
 
 ### terraform init
 
@@ -55,7 +58,7 @@ Build out `main.tf` to include, in order:
 terraform init
 ```
 
-> [SCREENSHOT: successful init output, provider downloaded]
+<img width="827" height="509" alt="image" src="https://github.com/user-attachments/assets/fc9b5e08-21f7-4d2a-a8d8-53c4cc3813ea" />
 
 ### terraform plan
 
@@ -63,7 +66,10 @@ terraform init
 terraform plan -var="student_name=<yourname>"
 ```
 
-> [SCREENSHOT: plan output showing resources to be added, correct prefixed names]
+<img width="908" height="976" alt="image" src="https://github.com/user-attachments/assets/b7bf0f56-d8dc-48f6-9abb-6020850eb7e0" />
+
+<img width="639" height="1050" alt="image" src="https://github.com/user-attachments/assets/f1d137cc-d4cf-40a9-9a17-c7a766e824e6" />
+
 
 ### terraform apply
 
@@ -71,7 +77,7 @@ terraform plan -var="student_name=<yourname>"
 terraform apply -var="student_name=<yourname>" -var="host_port=<yourport>"
 ```
 
-> [SCREENSHOT: apply output, "Apply complete! Resources: X added", output values shown]
+<img width="949" height="457" alt="image" src="https://github.com/user-attachments/assets/c94548ce-78ed-474a-9005-74eb8137718f" />
 
 ### Verify Container Is Running with Correct Name/Port/Volume
 
@@ -80,8 +86,7 @@ docker ps
 curl http://localhost:<yourport>
 ```
 
-> [SCREENSHOT: `docker ps` showing `<studentname>-web-server` with correct port mapping]
-> [SCREENSHOT: curl output confirming nginx is serving]
+<img width="938" height="645" alt="image" src="https://github.com/user-attachments/assets/f9f4abb1-1274-4b3e-a625-8f2e6d857bca" />
 
 ### Verify State Tracks All Resources
 
@@ -90,7 +95,7 @@ terraform state list
 terraform show
 ```
 
-> [SCREENSHOT: `terraform state list` output listing image, network, volume, container]
+<img width="937" height="515" alt="image" src="https://github.com/user-attachments/assets/26d73b48-6714-4a01-b1b0-450940940c95" />
 
 ---
 
