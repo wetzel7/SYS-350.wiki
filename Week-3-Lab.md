@@ -109,11 +109,11 @@ mkdir ~/terraform-libvirt && cd ~/terraform-libvirt
 
 Create `main-libvirt.tf` with the `terraform` block and `libvirt` provider (`uri = "qemu:///system"`).
 
-> [SCREENSHOT: `cat main-libvirt.tf` showing `required_providers` + `provider "libvirt" {}`]
+<img width="682" height="307" alt="image" src="https://github.com/user-attachments/assets/5d6ba44c-cf6c-4bef-869f-b04fdacfaa2c" />
 
 ### student_name Variable
 
-> [SCREENSHOT: variable block for `student_name` with validation]
+<img width="719" height="182" alt="image" src="https://github.com/user-attachments/assets/45df6a3b-5a49-49a3-a825-fe166cd145a2" />
 
 ### Network, Storage Pool, Volumes, Domain Resources
 
@@ -126,7 +126,10 @@ Build out `main-libvirt.tf` to include, in order:
 - `variable "vm_memory"`, `variable "vm_vcpu"`
 - `output` blocks for network name and VM name/IP
 
-> [SCREENSHOT: full `main-libvirt.tf` contents showing all resources with `${var.student_name}-` prefix]
+<img width="929" height="920" alt="image" src="https://github.com/user-attachments/assets/57f27131-6e84-4f2a-a8f8-658eb828aff3" />
+
+<img width="714" height="855" alt="image" src="https://github.com/user-attachments/assets/0ad9003c-9ec1-4f52-8f31-01577b782244" />
+
 
 ### AppArmor / QEMU Fix (if applicable)
 
@@ -137,7 +140,6 @@ sudo nano /etc/libvirt/qemu.conf   # set security_driver = "none"
 sudo systemctl restart libvirtd
 ```
 
-> [SCREENSHOT: qemu.conf change and/or the error before the fix]
 
 ### terraform init
 
@@ -145,7 +147,7 @@ sudo systemctl restart libvirtd
 terraform init
 ```
 
-> [SCREENSHOT: successful init output, libvirt provider downloaded]
+<img width="786" height="495" alt="image" src="https://github.com/user-attachments/assets/c26b8c85-4bf0-4a8e-a4eb-eb898b0dbf58" />
 
 ### terraform plan
 
@@ -153,7 +155,10 @@ terraform init
 terraform plan -var="student_name=<yourname>"
 ```
 
-> [SCREENSHOT: plan output showing resources to be added]
+<img width="926" height="1037" alt="image" src="https://github.com/user-attachments/assets/7ca74528-567c-4145-9c99-da65f4895a49" />
+
+<img width="448" height="144" alt="image" src="https://github.com/user-attachments/assets/c87ab0c1-1e82-478c-a2b8-a713277301a9" />
+
 
 ### terraform apply
 
@@ -161,7 +166,7 @@ terraform plan -var="student_name=<yourname>"
 terraform apply -var="student_name=<yourname>"
 ```
 
-> [SCREENSHOT: apply output, "Apply complete!", outputs shown]
+<img width="912" height="367" alt="image" src="https://github.com/user-attachments/assets/c1f98c92-dff9-45fe-8d76-854a71bd38ea" />
 
 ### Verify VM Is Running with Correct Name/Network
 
@@ -171,8 +176,7 @@ virsh net-list --all
 virsh dominfo <studentname>-ubuntu-server
 ```
 
-> [SCREENSHOT: `virsh list --all` showing running VM with correct prefixed name]
-> [SCREENSHOT: `virsh net-list --all` showing the prefixed network]
+<img width="705" height="529" alt="image" src="https://github.com/user-attachments/assets/d407a9c9-b82d-4e37-99d9-97a76f14081a" />
 
 ### Verify State Tracks All Resources
 
@@ -181,7 +185,7 @@ terraform state list
 terraform show
 ```
 
-> [SCREENSHOT: `terraform state list` output listing network, pool, volumes, domain]
+<img width="750" height="1059" alt="image" src="https://github.com/user-attachments/assets/ee0fd572-5621-428e-afe5-aea2384d9449" />
 
 ---
 
@@ -210,7 +214,7 @@ override.tf.json
 *_override.tf.json
 ```
 
-> [SCREENSHOT: `.gitignore` contents]
+<img width="536" height="254" alt="image" src="https://github.com/user-attachments/assets/9c4108fa-00d3-40ad-8f98-db03738cb3d0" />
 
 ### Commit .tf Files
 
@@ -225,8 +229,8 @@ git add *.tf
 git commit -m "Add Docker network and volume"   # example follow-up commit
 ```
 
-> [SCREENSHOT: `git log --oneline` showing commit history]
-> [SCREENSHOT: `git status` confirming `terraform.tfstate` and `.tfvars` are NOT tracked]
+<img width="667" height="46" alt="image" src="https://github.com/user-attachments/assets/42d226b4-ea8c-4a4e-afc4-ee0e8771e315" />
+<img width="769" height="144" alt="image" src="https://github.com/user-attachments/assets/65b8af57-4843-4234-b16a-f90750e6dce0" />
 
 ### Push to Remote (VM #3 or GitHub)
 
@@ -235,8 +239,9 @@ git remote add origin <remote-url>
 git push -u origin main
 ```
 
-> [SCREENSHOT: successful push output]
-> [SCREENSHOT: remote repo (GitHub page or VM #3 bare repo listing) showing pushed files]
+<img width="618" height="192" alt="image" src="https://github.com/user-attachments/assets/f6a74ed0-faaf-4082-80b9-6c7fb3b031d5" />
+
+<img width="686" height="339" alt="image" src="https://github.com/user-attachments/assets/178c1241-1b23-4c7c-a50d-675729c7074d" />
 
 ### Confirm State File Excluded from Repo
 
@@ -244,30 +249,7 @@ git push -u origin main
 git ls-files
 ```
 
-> [SCREENSHOT: `git ls-files` output — only `.tf`/`.gitignore` present, no `terraform.tfstate`]
-
----
-
-## Destroy + Recreate (Demonstrating the IaC Lifecycle)
-
-```bash
-# Docker stack
-terraform destroy -var="student_name=<yourname>"
-docker ps -a
-terraform apply -var="student_name=<yourname>"
-docker ps
-
-# libvirt stack
-terraform destroy -var="student_name=<yourname>"
-virsh list --all
-terraform apply -var="student_name=<yourname>"
-virsh list --all
-```
-
-> [SCREENSHOT: destroy output confirming resources removed]
-> [SCREENSHOT: docker ps / virsh list --all showing resources gone]
-> [SCREENSHOT: apply output recreating resources]
-> [SCREENSHOT: docker ps / virsh list --all showing resources back and running]
+<img width="366" height="130" alt="image" src="https://github.com/user-attachments/assets/6e4f5900-c4c0-4b45-a44a-7c8e965661ac" />
 
 ---
 
@@ -275,17 +257,10 @@ virsh list --all
 
 1. What did you like the most about this exercise?
 
-*(your response)*
+I really enjoyed writing the config files for terraform, yaml formatting is one of the most satisfying in my opinion and having it work first try is really the best feeling
 
 2. What did you like the least about this exercise?
 
-*(your response)*
+I disliked the git portion, everytime I work with git it just seems to bug out so i spent a decent time troubleshooting that but in the end got it working
 
 ---
-
-## Rubric Coverage Checklist
-
-- [ ] `main.tf` (Docker): required_providers, provider, image, network, volume, container — all `${var.student_name}-` prefixed, port via variable, volume mounted, container verified running, `terraform state list` shown
-- [ ] `main-libvirt.tf`: provider (qemu:///system), network w/ DHCP, pool w/ permissions, base volume, disk volume w/ backing_store, domain w/ disk/network/graphics — all prefixed, VM verified running via `virsh list --all`, `terraform state list` shown
-- [ ] Git repo initialized, clean commit history, correct `.gitignore` (excludes state + tfvars + .terraform/), all `.tf` files committed with descriptive messages, pushed to remote with evidence
-- [ ] Writing quality: proofread, correct terminology (Terraform, HCL, Docker, libvirt, KVM, IaC), clear headings, professional tone throughout
