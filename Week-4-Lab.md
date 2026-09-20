@@ -55,7 +55,7 @@ provider "libvirt" {
 }
 ```
  
-> **[SCREENSHOT]** `main.tf` showing the `terraform` block and provider block.
+<img width="751" height="286" alt="image" src="https://github.com/user-attachments/assets/30998e77-9cf5-4c17-9932-1bc2e2e0ee7e" />
  
 ### terraform init
  
@@ -63,7 +63,7 @@ provider "libvirt" {
 terraform init
 ```
  
-> **[SCREENSHOT]** `terraform init` completing successfully ("Terraform has been successfully initialized!") with the libvirt provider installed.
+<img width="747" height="494" alt="image" src="https://github.com/user-attachments/assets/0eb05893-de3a-4ae6-bc65-23dd3174c436" />
  
 ---
  
@@ -107,7 +107,7 @@ variable "vm_name" {
 }
 ```
  
-> **[SCREENSHOT]** `variables.tf` showing all five variables (`student_name`, `cpu_cores`, `ram_size`, `image_path`, `vm_name`) with types, descriptions, and defaults.
+<img width="724" height="679" alt="image" src="https://github.com/user-attachments/assets/44b1340a-5fcc-4478-b2ad-2f89d42ecd82" />
  
 ### Validation Check (student_name regex)
  
@@ -117,7 +117,7 @@ Confirm the regex rejects an invalid name:
 terraform plan -var="student_name=Bad_Name1"
 ```
  
-> **[SCREENSHOT]** Validation error: "Student name must be 2-10 lowercase letters."
+<img width="906" height="313" alt="image" src="https://github.com/user-attachments/assets/8bddd6ac-7a30-41ad-8a7d-d4407c94758f" />
  
 ---
  
@@ -143,7 +143,7 @@ resource "terraform_data" "disk" {
 }
 ```
  
-> **[SCREENSHOT]** The `terraform_data.disk` block in `main.tf` showing the `input` block, the copy provisioner, and the `when = destroy` provisioner.
+<img width="927" height="623" alt="image" src="https://github.com/user-attachments/assets/7b6d8705-4b9a-45a0-ad02-48f1a819140f" />
  
 ---
  
@@ -239,9 +239,9 @@ resource "libvirt_domain" "windows_server" {
 }
 ```
  
-> **[SCREENSHOT]** First half of the `libvirt_domain` block: name, memory, vcpu, cpu, os, features.
+<img width="803" height="462" alt="image" src="https://github.com/user-attachments/assets/4a34420c-2547-465f-b620-421b9072cc82" />
  
-> **[SCREENSHOT]** Second half of the `libvirt_domain` block: disks, interfaces, graphics (Spice), serials, consoles, and `depends_on`.
+<img width="705" height="930" alt="image" src="https://github.com/user-attachments/assets/3c357afc-e22d-4d16-8f90-dff25e469b2d" />
  
 ### Format and Validate
  
@@ -250,7 +250,7 @@ terraform fmt
 terraform validate
 ```
  
-> **[SCREENSHOT]** `terraform validate` returning "Success! The configuration is valid."
+<img width="643" height="136" alt="image" src="https://github.com/user-attachments/assets/f62d2fcd-c094-492c-a61a-f94bf6da9c00" />
  
 ---
  
@@ -270,7 +270,7 @@ output "vnc_display" {
 }
 ```
  
-> **[SCREENSHOT]** `outputs.tf` showing the `vm_name` and `vnc_display` outputs.
+<img width="576" height="145" alt="image" src="https://github.com/user-attachments/assets/db69fb71-0eaa-472a-a4b7-24a63d074fcf" />
  
 ### terraform.tfvars
  
@@ -284,7 +284,7 @@ ram_size     = 2097152
 vm_name      = "dc1"
 ```
  
-> **[SCREENSHOT]** `terraform.tfvars` with `student_name` set to your identifier.
+<img width="613" height="115" alt="image" src="https://github.com/user-attachments/assets/35ddbe02-3e97-4dda-8e96-1feaa8984651" />
  
 ### Project Layout
  
@@ -292,7 +292,7 @@ vm_name      = "dc1"
 ls -l
 ```
  
-> **[SCREENSHOT]** `windows-server/` directory listing showing `main.tf`, `variables.tf`, `outputs.tf`, and `terraform.tfvars`.
+<img width="591" height="118" alt="image" src="https://github.com/user-attachments/assets/8d67cb80-d86d-4a7d-b95f-2ce7a85badf8" />
  
 ---
  
@@ -304,9 +304,9 @@ ls -l
 terraform plan
 ```
  
-> **[SCREENSHOT]** Plan output (top): `terraform_data.disk` and `libvirt_domain.windows_server` to be created.
+<img width="930" height="957" alt="image" src="https://github.com/user-attachments/assets/53ddfcb1-91c9-4370-b7a3-5a6f71b6271a" />
  
-> **[SCREENSHOT]** Plan output (bottom): "Plan: 2 to add, 0 to change, 0 to destroy" and the outputs.
+<img width="937" height="676" alt="image" src="https://github.com/user-attachments/assets/b3e92a05-b43b-4794-b687-ec213ce487fa" />
  
 ### terraform apply
  
