@@ -314,7 +314,7 @@ terraform plan
 terraform apply
 ```
  
-> **[SCREENSHOT]** `terraform apply` completing with "Apply complete!" and the `vm_name` and `vnc_display` outputs displayed.
+<img width="1114" height="519" alt="image" src="https://github.com/user-attachments/assets/499f018c-3e3f-4a5a-98de-7f580c953639" />
  
 ### Verify the Copied Image and Running VM
  
@@ -323,8 +323,7 @@ ls -lh /var/lib/libvirt/images/
 virsh list --all
 virsh dominfo <yourname>-dc1
 ```
- 
-> **[SCREENSHOT]** `/var/lib/libvirt/images/` showing `<yourname>-dc1.qcow2`, and `virsh list --all` showing `<yourname>-dc1` in the `running` state.
+<img width="807" height="503" alt="image" src="https://github.com/user-attachments/assets/d0b0f78f-52b4-4f22-a73d-122c8d05b18d" />
  
 ### Verify Display and IP
  
@@ -333,7 +332,7 @@ virsh vncdisplay <yourname>-dc1
 virsh domifaddr <yourname>-dc1
 ```
  
-> **[SCREENSHOT]** `virsh vncdisplay` returning a display number, and `virsh domifaddr` showing the VM's IP address.
+<img width="782" height="174" alt="image" src="https://github.com/user-attachments/assets/5d29b9a3-035b-4972-aa58-80b28b86280a" />
  
 ### Verify State Tracks All Resources
  
@@ -342,23 +341,17 @@ terraform state list
 terraform show
 ```
  
-> **[SCREENSHOT]** `terraform state list` showing `terraform_data.disk` and `libvirt_domain.windows_server`.
+<img width="683" height="387" alt="image" src="https://github.com/user-attachments/assets/17d4c2a7-ce61-4abc-8f44-209854f1aa85" />
+
+<img width="709" height="1110" alt="image" src="https://github.com/user-attachments/assets/c5e0fae2-a4bd-4ccb-98ec-f25f7ed90759" />
+
+<img width="534" height="355" alt="image" src="https://github.com/user-attachments/assets/07bde7ab-c3a4-4e75-adee-f39470bffebb" />
+
  
-### Access the VM (Spice or RDP)
+### Access the VM via the Web GUI
  
-Spice (display port = 5900 + display number):
+<img width="1559" height="741" alt="image" src="https://github.com/user-attachments/assets/a7a9c692-b2c4-4400-b8c9-f6d75b954d05" />
  
-```bash
-remote-viewer spice://localhost:<port>
-```
- 
-RDP (port 3389, user `Administrator`, password `ChamplainWaze!`):
- 
-```bash
-xfreerdp /v:<vm-ip> /u:Administrator /p:'ChamplainWaze!' /cert:ignore
-```
- 
-> **[SCREENSHOT]** Windows Server 2025 desktop reached through Spice or RDP, with the connection method visible.
  
 ### terraform destroy
  
@@ -366,7 +359,7 @@ xfreerdp /v:<vm-ip> /u:Administrator /p:'ChamplainWaze!' /cert:ignore
 terraform destroy
 ```
  
-> **[SCREENSHOT]** `terraform destroy` completing with "Destroy complete!".
+<img width="939" height="591" alt="image" src="https://github.com/user-attachments/assets/9722f465-66f6-47eb-b5d8-87c3f15cc39b" />
  
 ### Verify Cleanup
  
@@ -376,7 +369,7 @@ ls -lh /var/lib/libvirt/images/
 ls -lh /opt/images/
 ```
  
-> **[SCREENSHOT]** The VM is gone from `virsh list --all`, the copied qcow2 is gone from `/var/lib/libvirt/images/`, and the original `win2k25.qcow2` is still in `/opt/images/`.
+<img width="810" height="299" alt="image" src="https://github.com/user-attachments/assets/f5071575-aa79-4103-b542-0240ad3dac5d" />
  
 ---
  
@@ -407,16 +400,16 @@ terraform init
 terraform validate
 ```
  
-> **[SCREENSHOT]** `windows-client/terraform.tfvars` contents.
+<img width="657" height="138" alt="image" src="https://github.com/user-attachments/assets/39f956e8-e09b-465a-b28c-17bc21e9c789" />
  
-> **[SCREENSHOT]** `terraform init` and `terraform validate` succeeding in `windows-client/`.
+<img width="727" height="630" alt="image" src="https://github.com/user-attachments/assets/8e51353a-e9ff-4b93-9ff4-a047a3b1e4e7" />
  
 ```bash
 cd ~/sys350-infra
 ls -R windows-server windows-client
 ```
  
-> **[SCREENSHOT]** Directory listing showing `main.tf`, `variables.tf`, `outputs.tf`, and `terraform.tfvars` in both `windows-server/` and `windows-client/`.
+<img width="689" height="163" alt="image" src="https://github.com/user-attachments/assets/3a2b8f81-23f2-4cdd-aad7-f8cd8415dc22" />
  
 ---
  
@@ -443,7 +436,7 @@ override.tf.json
 *_override.tf.json
 ```
  
-> **[SCREENSHOT]** `.gitignore` contents (`.terraform/`, `terraform.tfstate`, and `*.backup` excluded; no `*.tfvars` line).
+git c<img width="518" height="213" alt="image" src="https://github.com/user-attachments/assets/938719fc-ad7d-451e-a380-86fb2f415af0" />
  
 ### Commit
  
@@ -454,9 +447,7 @@ git status
 git commit -m "Add Terraform configs for Windows Server and Windows 11 client VMs"
 ```
  
-> **[SCREENSHOT]** `git status` showing the `.tf` files, `terraform.tfvars`, and `.gitignore` staged, with no state files or `.terraform/` directories.
- 
-> **[SCREENSHOT]** `git commit` output with the commit message.
+<img width="720" height="346" alt="image" src="https://github.com/user-attachments/assets/2bcc1fa4-8bc7-4ac2-9e33-9cb38c1f0c14" />
  
 ### Push to GitHub
  
@@ -466,7 +457,7 @@ git remote add origin <github-repo-url>
 git push -u origin main
 ```
  
-> **[SCREENSHOT]** `git push` output showing the branch pushed to `origin/main`.
+<img width="609" height="368" alt="image" src="https://github.com/user-attachments/assets/fa3164d9-15ec-41ae-936e-edeb8bd84a9e" />
  
 ### Confirm Tracked Files
  
@@ -474,13 +465,13 @@ git push -u origin main
 git ls-files
 ```
  
-> **[SCREENSHOT]** `git ls-files` showing `windows-server/` and `windows-client/` files including `terraform.tfvars`, and no `terraform.tfstate` or `.terraform/` contents.
+<img width="468" height="246" alt="image" src="https://github.com/user-attachments/assets/d88a0e28-9dff-45f2-b657-26bb6cec6ad5" />
  
 ### GitHub Repository View
  
-> **[SCREENSHOT]** The `sys350-infra` repository on GitHub showing the `windows-server/` and `windows-client/` directories and `.gitignore`.
+<img width="956" height="653" alt="image" src="https://github.com/user-attachments/assets/dee2e2b4-ae54-4cf9-bcb2-4c78a4ad383d" />
  
-> **[SCREENSHOT]** Inside `windows-server/` on GitHub showing `main.tf`, `variables.tf`, `outputs.tf`, and `terraform.tfvars`.
+<img width="1581" height="454" alt="image" src="https://github.com/user-attachments/assets/df02f12e-ec8c-4db4-98f7-247aa490cc66" />
  
 ---
  
