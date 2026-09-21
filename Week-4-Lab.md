@@ -478,9 +478,9 @@ git ls-files
 ## Reflection Questions
  
 1. What did you like the most about this exercise?
-_(write your answer)_
+I enjoyed getting to know terraform better along with git. Definitely getting my skills up to par with infrastructure automation has been a highlight of the course thus far and will continue to be.
  
 2. What did you like the least about this exercise?
-_(write your answer)_
+I found some git things to be troublesome to make work, and am still in the process of learning exactly how to manipulate branches, stages, pushing and pulling
  
 ---
