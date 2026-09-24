@@ -11,8 +11,9 @@ terraform version
 docker ps -a
 ```
 
-<!-- SCREENSHOT: docker version / systemctl / terraform version / docker ps output -->
+<img width="964" height="810" alt="image" src="https://github.com/user-attachments/assets/6377fb9e-1ab6-4f61-aaf6-81d8fa02ea67" />
 
+> Running container is my server partner's work
 ---
 
 ## Docker Compose LAMP Stack
