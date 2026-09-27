@@ -23,6 +23,45 @@ lamp-stack/
  
 `docker-compose.yml` is found at the root. Docker Compose uses relative paths starting from the `docker-compose.yml` location.
  
+#### Supporting Files
+ 
+Before running Docker Compose, I created the supporting files the stack depends on.
+ 
+`db/init.sql` runs automatically on MySQL's first start and seeds the database:
+ 
+```sql
+CREATE TABLE IF NOT EXISTS test (id INT PRIMARY KEY AUTO_INCREMENT, message VARCHAR(255));
+INSERT INTO test (message) VALUES ('Hello from MySQL!');
+```
+ 
+`php/Dockerfile` builds the PHP/Apache image with the `mysqli` extension:
+ 
+```dockerfile
+FROM php:8.0-apache
+RUN docker-php-ext-install mysqli
+COPY src/ /var/www/html/
+```
+ 
+`php/src/index.php` connects to MySQL using environment variables and prints the connection status and DB time:
+ 
+```php
+<?php
+$host = getenv('DB_HOST');
+$user = getenv('DB_USER');
+$pass = getenv('DB_PASSWORD');
+$db   = getenv('DB_NAME');
+ 
+$conn = new mysqli($host, $user, $pass, $db);
+if ($conn->connect_error) {
+    die("Connection failed: " . $conn->connect_error);
+}
+echo "Connected to MySQL successfully!";
+$result = $conn->query("SELECT NOW() as time");
+$row = $result->fetch_assoc();
+echo "<br>DB Time: " . $row['time'];
+?>
+```
+ 
 #### The LAMP Stack docker-compose.yml
  
 A LAMP stack (Linux, Apache, MySQL, PHP) is the classic web application stack. Docker Compose lets you define all three services in a single YAML file. The file below defines both services (`db` and `web`), a named volume (`db_data`), a bridge network (`lamp-network`), and mounts `init.sql` into MySQL's init directory. This is the configuration that will be converted to Terraform in this module:
@@ -47,7 +86,7 @@ services:
       context: ./php
       dockerfile: Dockerfile
     ports:
-      - "8080:80"
+      - "8081:80"
     volumes:
       - ./php/src:/var/www/html
     depends_on:
@@ -67,6 +106,7 @@ networks:
   lamp-network:
 ```
  
+<img width="495" height="187" alt="image" src="https://github.com/user-attachments/assets/518162b7-0cd5-40f9-b326-ca02d46714ee" />
 #### Running the Stack
  
 Before creating my Terraform files, I first ran the LAMP stack with Docker Compose:
@@ -75,41 +115,37 @@ Before creating my Terraform files, I first ran the LAMP stack with Docker Compo
 docker compose up -d
 ```
  
-<!-- EXISTING SCREENSHOT: docker compose up -d -->
- 
+<img width="917" height="802" alt="image" src="https://github.com/user-attachments/assets/8ed7f1c3-75d2-4465-979f-7271429fcae9" />
+<img width="939" height="282" alt="image" src="https://github.com/user-attachments/assets/04803b69-5184-44bf-b4b4-143e250f1e19" />
 > builds and starts containers
  
 ```bash
 docker compose ps
 ```
  
-<!-- EXISTING SCREENSHOT: docker compose ps -->
- 
-> checks container status (running!)
+<img width="947" height="157" alt="image" src="https://github.com/user-attachments/assets/7ba3a2bb-eccb-4746-908e-b4d0621179ac" />
+> checks container status
  
 ```bash
 docker compose logs -f
 ```
  
-<!-- EXISTING SCREENSHOT: docker compose logs -->
- 
+<img width="927" height="506" alt="image" src="https://github.com/user-attachments/assets/136acc96-7558-4137-8a97-57b4a9c6222e" />
 > view logs
  
 ```bash
-curl http://localhost:8080
+curl http://localhost:8081
 ```
  
-<!-- EXISTING SCREENSHOT: curl output (make sure "Connected to MySQL successfully!" is visible) -->
- 
+<img width="895" height="46" alt="image" src="https://github.com/user-attachments/assets/4b33a53c-a85d-4fb9-a30d-872fa87eaf2e" />
 > tests the application
  
 ```bash
 docker compose down
 ```
  
-<!-- EXISTING SCREENSHOT: docker compose down -->
- 
-> tears down when done!
+<img width="933" height="141" alt="image" src="https://github.com/user-attachments/assets/9d472974-d252-497a-84ec-0493526c84f4" />
+> destroys when done!
  
 ---
  
@@ -220,7 +256,7 @@ variable "student_name" {
 variable "web_port" {
   description = "Host port for the web server"
   type        = number
-  default     = 8080
+  default     = 8081
 }
  
 variable "mysql_root_password" {
@@ -273,7 +309,7 @@ Next, I created `terraform.tfvars` with my personal settings. Terraform loads it
 ```hcl
 # terraform.tfvars - lsavage
 student_name = "lsavage"
-web_port     = 8080
+web_port     = 8081
 web_count    = 1
 ```
  
@@ -327,10 +363,10 @@ With `web_count = 10`, this produces:
  
 | count.index | Container Name | Host Port |
 |---|---|---|
-| 0 | lsavage-web-0 | 8080 |
-| 1 | lsavage-web-1 | 8081 |
+| 0 | lsavage-web-0 | 8081 |
+| 1 | lsavage-web-1 | 8082 |
 | ... | ... | ... |
-| 9 | lsavage-web-9 | 8089 |
+| 9 | lsavage-web-9 | 8090 |
  
 #### Create outputs.tf
  
@@ -388,7 +424,7 @@ docker ps --filter "name=lsavage"
 > Test the application
  
 ```bash
-curl http://localhost:8080
+curl http://localhost:8081
 ```
  
 <!-- EXISTING SCREENSHOT: curl "Connected to MySQL successfully!" -->
@@ -420,7 +456,7 @@ docker ps --filter "name=lsavage-web"
 > Test each container
  
 ```bash
-for port in $(seq 8080 8089); do
+for port in $(seq 8081 8090); do
   curl -s http://localhost:$port | head -1
 done
 ```
@@ -513,4 +549,3 @@ git ls-files lamp-stack-terraform/
 1. What did you like the most about this exercise?
 2. What did you like the least about this exercise?
 ---
- 
