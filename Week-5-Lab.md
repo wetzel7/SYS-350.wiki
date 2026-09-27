@@ -1,9 +1,6 @@
 # Module 4: Docker with Terraform
  
-> Within this module, we will take a working LAMP stack built with Docker Compose and make it into Terraform. Then, we will scale from one container to ten by changing a variable! Docker Compose is faster for simple local development. Terraform is better when you need reproducible infrastructure, version control, state tracking, and the ability to scale with precision. In a shared classroom environment, Terraform's `student_name` prefix and port allocation prevent the collisions that Compose cannot.
- 
----
- 
+
 ## Dockerizing the LAMP Stack
  
 #### Project Structure
