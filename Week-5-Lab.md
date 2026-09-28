@@ -291,9 +291,9 @@ resource "docker_container" "web" {
  
 ## Variables and Student Isolation
  
-Terraform reads all `.tf` files in the current directory and merges them into one configuration. Splitting variables into `variables.tf` keeps the main resource definitions clean. Two students share each server, so every resource name and port uses my `student_name` prefix to avoid collisions with my lab partner.
+Terraform reads all `.tf` files in the current directory and merges them into one configuration. Splitting variables into `variables.tf` keeps the main resource definitions clean. Two students share each server, so every resource name and port uses my `student_name` prefix to avoid collisions.
  
-Now, I am going to create a new file, `variables.tf`. This defines every variable my configuration references:
+Now create a `variables.tf` file to house these variables for terraform to read.
  
 ```hcl
 # variables.tf - All variable definitions for the LAMP stack
@@ -364,7 +364,7 @@ terraform plan -var="student_name=Bad_Name1"
  
 #### Create terraform.tfvars
  
-Next, I created `terraform.tfvars` with my personal settings. Terraform loads it automatically. It does not get committed to Git because it holds student-specific settings.
+Next, I created `terraform.tfvars` with my personal settings. Terraform loads it automatically. It does not get committed to Git because it holds sensitive information.
  
 ```hcl
 # terraform.tfvars - lsavage
@@ -387,7 +387,7 @@ Docker Compose can scale with `docker compose up --scale web=10`, but all instan
  
 The `count` parameter in Terraform creates multiple instances of a resource, each getting a unique index from `0` to `count - 1`. The `web_count` variable controls how many web containers are created, and both the container name and host port scale with `count.index`.
  
-The HCL below shows the changes made to `main.tf` for scaling support:
+Below shows the changes made to `main.tf` for scaling:
  
 ```hcl
 resource "docker_container" "web" {
@@ -481,13 +481,15 @@ terraform validate
  
 ## Deploy and Verify
  
-Now, it's time to test it all! My final directory looks like this:
+The final directory looks like this:
  
 <img width="497" height="291" alt="image" src="https://github.com/user-attachments/assets/54ae2efc-4949-4184-ab4f-48694a44d405" />
  
 #### Step One: Initialize
  
-From the project directory, I initialized via `terraform init`:
+```bash
+terraform init
+```
  
 <img width="775" height="335" alt="image" src="https://github.com/user-attachments/assets/a6072d14-64ef-4e74-9cc8-94ae0fd630e4" />
  
@@ -502,7 +504,7 @@ terraform plan
 #### Step Three: Apply with One Container
  
 ```bash
-sudo terraform apply
+terraform apply
 ```
  
 <img width="604" height="272" alt="image" src="https://github.com/user-attachments/assets/7e3d119f-fe8e-43e3-aa6e-d8ff0bf460e6" />
@@ -525,7 +527,7 @@ curl http://localhost:8081
  
 #### Step Four: Scale to 10
  
-To scale,  change `web_count` in `terraform.tfvars` from `1` to `10` and re-apply. Terraform creates 9 additional web containers automatically.
+To scale, change `web_count` in `terraform.tfvars` from `1` to `10` and run terraform apply. Terraform creates 9 additional web containers automatically.
  
 ```hcl
 web_count    = 10
@@ -533,7 +535,7 @@ web_count    = 10
  
 ```bash
 terraform plan
-sudo terraform apply
+terraform apply
 ```
  
 <img width="391" height="496" alt="image" src="https://github.com/user-attachments/assets/60b036eb-06bd-414e-a674-ebb5fddc1467" />
@@ -546,7 +548,7 @@ docker ps --filter "name=lsavage-web"
  
 <img width="947" height="455" alt="image" src="https://github.com/user-attachments/assets/aef08942-c743-4144-b3bd-1c5822e91125" />
  
-> Test each container
+##### Test each container:
  
 ```bash
 for port in $(seq 8081 8090); do
@@ -596,8 +598,8 @@ docker volume ls --filter "name=lsavage"
  
 #### .gitignore
  
-Before committing, I created a `.gitignore` in `lamp-stack-terraform/` so that my personal settings, state files, and provider downloads are never pushed:
- 
+Before committing, create a `.gitignore` in `lamp-stack-terraform/` sensitive files are not pushed:
+
 ```
 terraform.tfvars
 .terraform/
@@ -643,5 +645,10 @@ git ls-files lamp-stack-terraform/
 ## Reflection Questions
  
 1. What did you like the most about this exercise?
+
+I enjoyed seeing the actual scaling in practice, seeing that and doing it manually makes me wonder how many of the things we use daily are just automated versions of this process for something more than an empty sql database.
+
 2. What did you like the least about this exercise?
+
+I can't think of anything specific, I think maybe the one thing would be the repeating of past exercises for practice, however it was still good to have that. 
 ---
