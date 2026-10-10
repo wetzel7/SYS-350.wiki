@@ -80,9 +80,9 @@ override.tf.json
 terraform init
 ```
 
-- [ ] Screenshot: `terraform init` output showing both providers installed and `.terraform.lock.hcl` created
+<img width="753" height="619" alt="image" src="https://github.com/user-attachments/assets/96fce864-0570-4839-8622-12ad814a0022" />
 
-**Checkpoint:** `main.tf` contains only the `terraform` block, both `provider` blocks, and `student_name`. No resources yet.
+<img width="720" height="668" alt="image" src="https://github.com/user-attachments/assets/e256400b-6c3a-4acd-b9c3-ed7e0e9bfce4" />
 
 ## 2. Variables & the Control Panel
 
@@ -254,10 +254,9 @@ terraform validate
 terraform plan
 ```
 
-- [ ] Screenshot: `terraform validate` passing
-- [ ] Screenshot: `terraform plan` reporting no changes (no resources exist yet)
+<img width="1091" height="313" alt="image" src="https://github.com/user-attachments/assets/12643294-bfa7-479b-8aad-3c321c320b8d" />
 
-**Checkpoint:** `main.tf` has the Lesson 1 blocks plus `services`, `vms`, `networks`, `corp_octet`, the three image-path variables, and `locals`. Still no resources.
+<img width="462" height="998" alt="image" src="https://github.com/user-attachments/assets/72c25335-bc8a-4cf5-bf48-93ede5f6d067" />
 
 ## 3. Docker Networks & Gitea
 
@@ -331,13 +330,17 @@ docker network ls --filter name=lsavage
 
 Browse to `http://192.168.3.212:3000` and complete the Gitea setup wizard once to create the admin account.
 
-- [ ] Screenshot: `terraform plan` showing 3 networks + 1 container to add
-- [ ] Screenshot: `terraform apply` complete (4 added, 0 changed, 0 destroyed)
-- [ ] Screenshot: `docker ps` showing `lsavage-gitea` running
-- [ ] Screenshot: `docker network ls` showing `lsavage-devops-net`, `lsavage-internal-net`, `lsavage-web-net`
-- [ ] Screenshot: Gitea loaded in the browser at `http://192.168.3.212:3000`
+<img width="812" height="1066" alt="image" src="https://github.com/user-attachments/assets/f507432f-3f85-47a1-bc53-848872ecbe21" />
 
-**Checkpoint:** `terraform state list` shows 3 networks and 1 container.
+<img width="714" height="1084" alt="image" src="https://github.com/user-attachments/assets/326c119a-bdb2-4154-bb92-772eb8fe302b" />
+
+<img width="811" height="817" alt="image" src="https://github.com/user-attachments/assets/f8322db1-a18d-41e2-abfb-59a7bd8e08d6" />
+
+<img width="941" height="182" alt="image" src="https://github.com/user-attachments/assets/9ce6484d-c33b-41df-aec0-b6733213a317" />
+
+<img width="958" height="1135" alt="image" src="https://github.com/user-attachments/assets/7cc90eb2-e679-43fd-b7a2-adb7be032026" />
+
+<img width="426" height="81" alt="image" src="https://github.com/user-attachments/assets/b86f4380-5eef-4053-9724-81cd4ada26f5" />
 
 ## 4. WordPress + MySQL + Remaining Required Services
 
@@ -388,9 +391,13 @@ terraform apply
 docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
 ```
 
-- [ ] Screenshot: `terraform apply` (2 to add)
-- [ ] Screenshot: `docker ps` showing gitea, mysql, wordpress all Up
-- [ ] Screenshot: WordPress setup wizard at `http://192.168.3.212:3007` (not a DB error)
+<img width="706" height="1034" alt="image" src="https://github.com/user-attachments/assets/654513fe-7da7-4e57-aadb-9d14ae58e1a3" />
+
+<img width="718" height="953" alt="image" src="https://github.com/user-attachments/assets/f1c1caef-1e81-4dae-9664-b20426ac7d45" />
+
+<img width="557" height="92" alt="image" src="https://github.com/user-attachments/assets/dd235281-63a9-4a43-b64c-ac8771c84944" />
+
+<img width="805" height="1002" alt="image" src="https://github.com/user-attachments/assets/545c7919-a7cb-4503-8943-448d05888ec7" />
 
 **Cross-network isolation check:**
 
@@ -400,7 +407,7 @@ docker run --rm --network lsavage-devops-net curlimages/curl \
   curl -m 3 http://<mysql-ip>:3306 || echo "Blocked (expected)"
 ```
 
-- [ ] Screenshot: curl from the devops network to MySQL timing out / refused
+<img width="725" height="88" alt="image" src="https://github.com/user-attachments/assets/6c044693-5cb9-48ea-a113-dea1ba1f8336" />
 
 **Remaining required services (Student A ports):**
 
