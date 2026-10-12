@@ -470,7 +470,9 @@ Student A (`corp_octet = 50`) gets gateway `192.168.50.1` and DHCP leases `192.1
 openssl passwd -6
 ```
 
-- [ ] Screenshot: `openssl passwd -6` output (the `$6$...` hash)
+<img width="883" height="92" alt="image" src="https://github.com/user-attachments/assets/34b10aa9-bba6-4fa3-956b-4b5f9321b421" />
+
+$6$WMMR50u7C/x04zZR$I3DceiSg72qK504LmZxyEzsrdMGo0q44swtMrp1UoQbnNKsHezcYg/7EXFhMtxtgFeTG.TPj/T63A1vYuF65d0
 
 Copy the full `$6$...` line — paste it into `cloud-init-server.yaml` twice (once for the student user, once for `root`).
 
