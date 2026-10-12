@@ -756,11 +756,17 @@ vms = {
 }
 ```
 
-- [ ] Screenshot: Disk space check — `df -h /var/lib/libvirt/images/` (need \~50 GB free)
-- [ ] Screenshot: `terraform validate` passing
-- [ ] Screenshot: `terraform plan` showing the network, cloud-init disk, volumes, and 3 domains to add
+<img width="427" height="46" alt="image" src="https://github.com/user-attachments/assets/ccb9d14a-69a5-4d65-830a-4423ddbdf1de" />
 
-**Checkpoint:** `main.tf` now includes the libvirt network, cloud-init disk, Ubuntu volumes, the Windows disk-copy provisioner, the TLS key resource, and both domain resources. `terraform.tfvars` includes the `vms` map.
+<img width="353" height="53" alt="image" src="https://github.com/user-attachments/assets/e6108869-c422-4d5e-97f0-61951a426a6a" />
+
+<img width="724" height="1028" alt="image" src="https://github.com/user-attachments/assets/81042800-c80c-4d2d-8dc1-e3b6419f32fb" />
+
+<img width="463" height="1095" alt="image" src="https://github.com/user-attachments/assets/c8d25995-f9f3-4d92-81a0-bb8305788b8d" />
+
+<img width="486" height="1073" alt="image" src="https://github.com/user-attachments/assets/34ce7b34-25d7-4bf4-8c7f-088d97152973" />
+
+<img width="764" height="629" alt="image" src="https://github.com/user-attachments/assets/1f0cc038-6a0d-41e1-b862-0233187fd4bc" />
 
 ## 6. Deploy & Verify
 
