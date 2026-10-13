@@ -424,12 +424,17 @@ Vaultwarden needs `ADMIN_TOKEN` (any lab string) and `I_REALLY_WANT_VOLATILE_STO
 
 | My self-hosted app | Image | Segment | Internal | External |
 | --- | --- | --- | --- | --- |
-| *(fill in)* |  |  |  |  |
-| *(fill in)* |  |  |  |  |
+| excalidraw | excalidraw/excalidraw:latest | devops | 80 | 3008 |
+| homepage | ghcr.io/gethomepage/homepage:latest | web | 3000 | 3009 |
 
-- [ ] Screenshot: `terraform apply` adding the remaining required services + 2 self-hosted choices
-- [ ] Screenshot: `docker ps` showing all services Up, prefixed `lsavage-`
-- [ ] Screenshot: `terraform state list` showing 3 networks + N containers
+<img width="598" height="997" alt="image" src="https://github.com/user-attachments/assets/a88bd8da-465e-4c1f-96ad-23db86e46629" />
+
+<img width="601" height="1080" alt="image" src="https://github.com/user-attachments/assets/a7171e48-f673-432c-a4f2-f40aae232930" />
+
+
+<img width="1787" height="427" alt="image" src="https://github.com/user-attachments/assets/aab3d932-4608-47f7-be06-b92853ebf513" />
+
+<img width="693" height="460" alt="image" src="https://github.com/user-attachments/assets/f68542af-0a4b-495e-8a42-d3200d7c10ad" />
 
 **Checkpoint:** `main.tf` unchanged since Lesson 3. `terraform.tfvars` carries the full `services` map.
 
@@ -807,7 +812,7 @@ terraform apply
 
 Windows VMs take several minutes to copy and define. Ubuntu cloud-init needs 30–60 seconds after first boot before it has an IP.
 
-- [ ] Screenshot: `terraform apply` complete — resource count + outputs printed
+<img width="945" height="1064" alt="image" src="https://github.com/user-attachments/assets/2bd60217-c321-4e43-8cce-ec8fe70c8433" />
 
 **Verification checklist:**
 
@@ -824,11 +829,21 @@ Windows VMs take several minutes to copy and define. Ubuntu cloud-init needs 30�
 | VM ping | `ping` between VMs on corp-lan | Replies from all peers |
 | State | `terraform state list` | Networks, containers, volumes, domains, cloud-init disks |
 
-- [ ] Screenshot: `docker ps` — all containers Up
-- [ ] Screenshot: `docker network ls` — three bridge networks
-- [ ] Screenshot: `virsh list --all` — three domains
-- [ ] Screenshot: `virsh net-list --all` — `lsavage-corp-lan` active
-- [ ] Screenshot: `virsh domifaddr` for each VM showing 192.168.50.x addresses
+<img width="1787" height="427" alt="image" src="https://github.com/user-attachments/assets/aab3d932-4608-47f7-be06-b92853ebf513" />
+
+<img width="818" height="114" alt="image" src="https://github.com/user-attachments/assets/77d3688a-3ca1-4167-a56f-6c3c8caaa011" />
+
+<img width="665" height="230" alt="image" src="https://github.com/user-attachments/assets/72f7f6c1-847e-40a5-9694-0eaf267d4048" />
+
+<img width="663" height="148" alt="image" src="https://github.com/user-attachments/assets/f1680457-c445-43db-b856-9a87aedf7008" />
+
+<img width="749" height="317" alt="image" src="https://github.com/user-attachments/assets/8ce9379a-6a56-4a6a-a8ba-571cad952c07" />
+
+<img width="875" height="874" alt="image" src="https://github.com/user-attachments/assets/60bfb5e6-b631-466d-9750-e4d63e4b0da2" />
+
+<img width="608" height="891" alt="image" src="https://github.com/user-attachments/assets/cf9a8192-96cd-47ee-b9bb-8476d1988686" />
+
+
 - [ ] Screenshot: ping between VMs succeeding
 - [ ] Screenshot: `terraform state list` — full resource inventory
 
