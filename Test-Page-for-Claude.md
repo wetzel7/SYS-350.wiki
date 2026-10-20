@@ -2,7 +2,7 @@
 
 Terraform-managed infrastructure on a shared KVM/Docker hypervisor: 3 isolated Docker networks running 9 containerized services, plus 3 KVM virtual machines (Windows Server, Windows 11, Ubuntu Server) on an isolated NAT network, all driven from a single `main.tf` + `terraform.tfvars`.
 
-This page follows the build chronologically and is organized to match the grading rubric. Sections marked **✅ Complete** have proof attached below. Sections marked **🔲 TODO** list the exact steps left to finish and screenshot.
+This page follows the build chronologically and is organized to match the grading rubric. Sections marked **✅ Complete** have proof attached below. Sections marked **🟡 Partial** have some proof attached with specific remaining items called out. Sections marked **🔲 TODO** list the exact steps left to finish and screenshot.
 
 ---
 
@@ -34,21 +34,27 @@ All 9 containers deployed and running across the 3 networks (gitea, mysql, wordp
 
 ---
 
-## 4. Container Functionality Screenshots — 🔲 TODO (12 pts)
+## 4. Container Functionality Screenshots — 🟡 Partial (12 pts)
 
-Need one browser screenshot per required service proving it's not just running, but actually functional (loads its UI / completes a basic action).
+Browser-driven proof that each service is not just running, but actually functional.
 
-**Steps:**
-1. Open a browser to each service's exposed port on the hypervisor host (e.g. `http://192.168.3.212:3000` for gitea — check your actual external ports in `terraform.tfvars`).
-2. For each service below, get it to a state that proves it works, then screenshot:
-   - **gitea** — the setup/login page or a logged-in dashboard
-   - **mysql** — (no web UI; screenshot `docker exec -it lsavage-mysql mysql -u root -p -e "SHOW DATABASES;"` showing the `wordpress` database instead)
-   - **wordpress** — the install wizard or a live front-end page
-   - **drawio** — the draw.io canvas loaded and empty-diagram ready
-   - **vaultwarden** — the login/create-account page
-   - **stirlingpdf** — the Stirling-PDF tool homepage with tool tiles visible
-   - **privatebin** — the "New paste" screen
-3. Save each screenshot with a clear filename (e.g. `gitea-functional.png`) and drag it in under this section when ready.
+**✅ Done (4 of 8):**
+- **gitea** — landing page loads cleanly — drag in `09-gitea-functional.png`
+- **wordpress** — live front-end serving the default "Hello world!" post (also proves the MySQL connection works) — drag in `14-wordpress-functional.png`
+- **drawio** — canvas loaded, empty diagram ready — drag in `10-drawio-functional.png`
+- **stirlingpdf** — tool homepage with all tool tiles visible — drag in `12-stirlingpdf-functional.png`
+
+**⚠️ Blocked, documented (2 of 8):** Both `vaultwarden` and `privatebin` use the browser's Web Crypto API for client-side encryption, which browsers only expose over a secure context (HTTPS, or `localhost`). Loading them over plain `http://192.168.3.212:...` throws a crypto error and blocks login/paste creation — this is a real infrastructure gap, not a screenshot problem.
+- `vaultwarden` reachable, blocked by HTTPS requirement — drag in `11-vaultwarden-https-limitation.png`
+- `privatebin` reachable, blocked by HTTPS requirement — drag in `13-privatebin-https-limitation.png`
+- **Fix (optional, not yet done):** put a reverse proxy (Caddy/nginx) with a self-signed cert in front of both, or screenshot them from `localhost` on the hypervisor itself instead of over the LAN IP.
+
+**🔲 Still TODO (1 of 8):**
+- **mysql** — no web UI. Steps:
+  ```bash
+  docker exec -it lsavage-mysql mysql -u root -p -e "SHOW DATABASES;"
+  ```
+  Screenshot the output showing the `wordpress` database. Drag it in here when captured.
 
 ---
 
@@ -73,14 +79,17 @@ Graded directly from `main.tf`'s Docker resources (networks, containers, env var
 
 ---
 
-## 7. Self-Hosted Apps — 🔲 TODO (4 pts)
+## 7. Self-Hosted Apps — ✅ Complete (4 pts)
 
 Two self-hosted picks from selfh.st/apps: **excalidraw** and **homepage**.
 
-**Steps:**
-1. Open `http://192.168.3.212:<excalidraw-port>` — screenshot the Excalidraw canvas loaded.
-2. Open `http://192.168.3.212:<homepage-port>` — screenshot the Homepage dashboard loaded.
-3. Drag both screenshots in under this section.
+- **excalidraw** — canvas and toolbar loaded — drag in `15-excalidraw-functional.png`
+- **homepage** — dashboard rendering widgets, groups, and bookmarks — drag in `16-homepage-functional.png`
+
+**Notes on the fix applied to get `homepage` working:**
+- Hit `"Host validation failed"` initially — newer `gethomepage/homepage` builds require an explicit `HOMEPAGE_ALLOWED_HOSTS` env var listing every hostname/IP:port it's served from. Added `HOMEPAGE_ALLOWED_HOSTS = "192.168.3.212:3009"` to the `homepage` service's `env` block in `terraform.tfvars`.
+- That surfaced a second issue: the generic `docker_container.service` resource in `main.tf` had no `volumes` support at all, so `homepage` couldn't create its `/app/config` directory and crashed with `ENOENT` on `/app/config/settings.yaml`. Added a `dynamic "volumes"` block to the resource (driven by an optional `volumes` key on each service) and gave `homepage` an anonymous Docker-managed volume at `/app/config`.
+- Also had to force a `terraform apply -replace=` the first time, since Terraform didn't treat the initial `env`-only change as forcing container recreation on its own.
 
 ---
 
@@ -192,7 +201,17 @@ services = {
   stirlingpdf = { image = "frooodle/s-pdf:latest", network = "internal" }
   privatebin  = { image = "privatebin/nginx-fpm-alpine:latest", network = "internal" }
   excalidraw  = { image = "excalidraw/excalidraw:latest", network = "devops" }
-  homepage    = { image = "ghcr.io/gethomepage/homepage:latest", network = "web" }
+  homepage    = {
+    image   = "ghcr.io/gethomepage/homepage:latest"
+    network = "web"
+    ports   = [{ internal = 3000, external = 3009 }]
+    env = {
+      HOMEPAGE_ALLOWED_HOSTS = "192.168.3.212:3009"
+    }
+    volumes = [
+      { container_path = "/app/config" }
+    ]
+  }
 }
 
 vms = {
