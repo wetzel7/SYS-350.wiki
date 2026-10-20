@@ -114,35 +114,38 @@ Graded directly from `main.tf`'s libvirt resources (domains, networks, cloud-ini
 
 ---
 
-## 11. VM Access Screenshots (12 pts) - Status: TODO
+## 11. VM Access Screenshots (12 pts) - Status: Complete
 
-Need one screenshot per VM showing a successful logged-in session: SSH/console for Ubuntu, console/virt-viewer/Remmina desktop for each Windows VM.
+One screenshot per VM showing a successful logged-in session.
 
-Steps:
-1. Ubuntu: `ssh <student_name>@<ubuntu-ip>` (or `virsh console lsavage-ubuntu-srv`) and screenshot a logged-in shell prompt. (The last Ubuntu login screenshot on hand shows a login failure. This needs to be redone after the `#cloud-config` fix, confirming the new credentials actually work.)
-2. Windows Server: `virt-viewer lsavage-win-srv` or Remmina (VNC/SPICE). Screenshot the logged-in desktop.
-3. Windows 11: same approach. Screenshot the logged-in desktop.
-4. Drag all three screenshots in under this section.
+- Ubuntu: SSH session as `lsavage@lsavage-ubuntu-srv`, confirming the `#cloud-config` fix works end to end. Drag in `19-ubuntu-ssh-access.png`.
+- Windows Server: VNC console session (TigerVNC, tunneled over SSH from `virsh vncdisplay`), logged in as `win-7a8ntfqtr7h\administrator`, pinging the gateway and the Ubuntu VM successfully. Drag in `20-winsrv-console-access.png`.
+- Windows 11: same VNC console approach, logged in, pinging both other VMs successfully. Drag in `22-win11-console-access.png`.
+
+Note: connecting `virt-viewer` directly inside an SSH terminal session fails with a "cannot open display" error, since it's a GUI app with no X11 display to render on. Worked around this by using libvirt's built-in VNC graphics device (already configured in `main.tf`), tunneling the VNC port over SSH, and connecting with a local VNC client (TigerVNC Viewer) instead.
 
 ---
 
-## 12. RDP Screenshots (8 pts) - Status: TODO
+## 12. RDP Screenshots (8 pts) - Status: Partial
 
-Separate from VM Access above. This specifically requires an actual RDP session (not VNC/console) to each Windows VM.
+Separate from VM Access above. Requires an actual RDP session (not VNC/console) to each Windows VM.
 
-Steps:
-1. Inside each Windows VM (via console first), enable RDP:
-   ```powershell
-   Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name "fDenyTSConnections" -Value 0
-   Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
-   ```
-2. From Ubuntu (or your own machine), connect via RDP client:
-   ```bash
-   xfreerdp /v:<windows-vm-ip> /u:<username> /p:<password>
-   ```
-   or use Remmina in RDP mode (not VNC), or `mstsc` if connecting from a Windows machine.
-3. Screenshot each active RDP session (showing the Windows desktop, with the RDP client's titlebar/connection bar visible so it's clearly RDP and not console).
-4. Drag both screenshots in under this section.
+**Done (1 of 2):**
+- Windows Server: live `mstsc` session to `192.168.50.215`, `whoami` confirming `win-7a8ntfqtr7h\administrator` inside the session. Drag in `21-winsrv-rdp-session.png`.
+
+**Still TODO (1 of 2):**
+- Windows 11: same steps as Windows Server.
+  1. In the Windows 11 console (already accessible via VNC), enable RDP:
+     ```powershell
+     (Get-WmiObject -Class "Win32_TerminalServiceSetting" -Namespace root\cimv2\terminalservices).SetAllowTsConnections(1,1)
+     Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
+     ```
+  2. From your own machine, `mstsc` to `192.168.50.254` (its IP from `ipconfig`).
+  3. Screenshot the connected session. Drag it in here when captured.
+
+Notes on troubleshooting that applied to both VMs:
+- The registry path `HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server` didn't exist on this image when attempted directly, so `Set-ItemProperty` failed. The `Win32_TerminalServiceSetting` WMI method worked instead and doesn't depend on that key already existing.
+- Enabling RDP via registry/WMI doesn't always take effect immediately. A `Restart-Service TermService -Force` (or a full reboot) was needed before `Test-NetConnection -ComputerName localhost -Port 3389` returned `TcpTestSucceeded: True`.
 
 ---
 
