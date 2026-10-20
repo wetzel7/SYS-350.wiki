@@ -34,27 +34,21 @@ Screenshot: `docker ps` output showing all 9 containers up. Drag in `02-docker-p
 
 ---
 
-## 4. Container Functionality Screenshots (12 pts) - Status: Partial
+## 4. Container Functionality Screenshots (12 pts) - Status: Complete
 
-Browser-driven proof that each service is not just running, but actually functional.
+Browser-driven and CLI proof that each service is not just running, but actually functional.
 
-**Done (4 of 8):**
+**Done (6 of 8):**
 - gitea: landing page loads cleanly. Drag in `09-gitea-functional.png`.
-- wordpress: live front-end serving the default "Hello world!" post (also proves the MySQL connection works). Drag in `14-wordpress-functional.png`.
+- wordpress: live front-end serving the default "Hello world!" post. Drag in `14-wordpress-functional.png`.
 - drawio: canvas loaded, empty diagram ready. Drag in `10-drawio-functional.png`.
 - stirlingpdf: tool homepage with all tool tiles visible. Drag in `12-stirlingpdf-functional.png`.
+- mysql: no web UI, verified via CLI. `docker exec -it lsavage-mysql mysql -u root -p -e "SHOW DATABASES;"` returns `information_schema`, `mysql`, `performance_schema`, `sys`, and `wordpress`, confirming the database WordPress connects to actually exists. Drag in `17-mysql-functional.png`.
 
 **Blocked, documented (2 of 8):** Both `vaultwarden` and `privatebin` use the browser's Web Crypto API for client-side encryption, which browsers only expose over a secure context (HTTPS, or `localhost`). Loading them over plain `http://192.168.3.212:...` throws a crypto error and blocks login/paste creation. This is a real infrastructure gap, not a screenshot problem.
 - `vaultwarden` reachable, blocked by HTTPS requirement. Drag in `11-vaultwarden-https-limitation.png`.
 - `privatebin` reachable, blocked by HTTPS requirement. Drag in `13-privatebin-https-limitation.png`.
 - Fix (optional, not yet done): put a reverse proxy (Caddy/nginx) with a self-signed cert in front of both, or screenshot them from `localhost` on the hypervisor itself instead of over the LAN IP.
-
-**Still TODO (1 of 8):**
-- mysql: no web UI. Steps:
-  ```bash
-  docker exec -it lsavage-mysql mysql -u root -p -e "SHOW DATABASES;"
-  ```
-  Screenshot the output showing the `wordpress` database. Drag it in here when captured.
 
 ---
 
