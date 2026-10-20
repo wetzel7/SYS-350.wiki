@@ -52,18 +52,18 @@ Browser-driven and CLI proof that each service is not just running, but actually
 
 ---
 
-## 5. Network Isolation (4 pts) - Status: TODO
+## 5. Network Isolation (4 pts) - Status: Complete
 
-Rubric wants proof that a container on one network segment cannot reach a container on another segment.
+Proof that a container on `lsavage-devops-net` cannot reach a container on `lsavage-web-net`.
 
-Steps:
-1. Pick a container on `lsavage-devops-net` and a container's IP on `lsavage-web-net` (e.g. `docker inspect lsavage-wordpress` to get its internal IP).
-2. Run:
-   ```bash
-   docker run --rm --network lsavage-devops-net curlimages/curl curl -m 3 http://<web-segment-ip>:<port>
-   ```
-3. Screenshot the command and its failure/timeout output (proves isolation).
-4. Drag the screenshot in under this section.
+```bash
+docker inspect lsavage-wordpress --format '{{(index .NetworkSettings.Networks "lsavage-web-net").IPAddress}}'
+# -> 172.20.0.3
+docker run --rm --network lsavage-devops-net curlimages/curl curl -m 3 http://172.20.0.3:80
+# -> curl: (28) Connection timed out after 3001 milliseconds
+```
+
+The timeout confirms the two Docker network segments are isolated from each other at the bridge level. Drag in `18-network-isolation.png`.
 
 ---
 
