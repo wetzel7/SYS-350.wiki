@@ -338,7 +338,7 @@ Browse to `http://192.168.3.212:3000` and complete the Gitea setup wizard once t
 
 <img width="941" height="182" alt="image" src="https://github.com/user-attachments/assets/9ce6484d-c33b-41df-aec0-b6733213a317" />
 
-<img width="958" height="1135" alt="image" src="https://github.com/user-attachments/assets/7cc90eb2-e679-43fd-b7a2-adb7be032026" />
+<img width="1914" height="633" alt="image" src="https://github.com/user-attachments/assets/dfe2a1fc-0822-47db-9432-90334ef76091" />
 
 <img width="426" height="81" alt="image" src="https://github.com/user-attachments/assets/b86f4380-5eef-4053-9724-81cd4ada26f5" />
 
@@ -397,7 +397,8 @@ docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
 
 <img width="557" height="92" alt="image" src="https://github.com/user-attachments/assets/dd235281-63a9-4a43-b64c-ac8771c84944" />
 
-<img width="805" height="1002" alt="image" src="https://github.com/user-attachments/assets/545c7919-a7cb-4503-8943-448d05888ec7" />
+<img width="1913" height="963" alt="image" src="https://github.com/user-attachments/assets/d5ab9f6d-fe84-4ca9-ab59-7d0badb3f447" />
+
 
 **Cross-network isolation check:**
 
@@ -837,15 +838,23 @@ Windows VMs take several minutes to copy and define. Ubuntu cloud-init needs 30â
 
 <img width="663" height="148" alt="image" src="https://github.com/user-attachments/assets/f1680457-c445-43db-b856-9a87aedf7008" />
 
-<img width="749" height="317" alt="image" src="https://github.com/user-attachments/assets/8ce9379a-6a56-4a6a-a8ba-571cad952c07" />
+VM IPs
 
-<img width="875" height="874" alt="image" src="https://github.com/user-attachments/assets/60bfb5e6-b631-466d-9750-e4d63e4b0da2" />
-
-<img width="608" height="891" alt="image" src="https://github.com/user-attachments/assets/cf9a8192-96cd-47ee-b9bb-8476d1988686" />
+<img width="744" height="275" alt="image" src="https://github.com/user-attachments/assets/8a7de1b6-ec44-4d36-87bb-765c8fb6cf14" />
 
 
-- [ ] Screenshot: ping between VMs succeeding
-- [ ] Screenshot: `terraform state list` â€” full resource inventory
+Pings between VMs
+
+<img width="588" height="446" alt="image" src="https://github.com/user-attachments/assets/6a8bdaa4-db4a-4a62-acd3-8dc113eea4a5" />
+
+<img width="1862" height="883" alt="image" src="https://github.com/user-attachments/assets/b316a07f-6f5a-4039-9d3e-07f6bbbcf274" />
+
+<img width="1275" height="734" alt="image" src="https://github.com/user-attachments/assets/fc4e59ab-3165-439c-818d-dbfa5ce7b9a5" />
+
+
+Full resource list
+
+<img width="669" height="470" alt="image" src="https://github.com/user-attachments/assets/4f8acc1c-7884-4633-83e3-b451b1b6a74c" />
 
 **The edit loop (reference, no action needed yet):**
 
