@@ -126,39 +126,32 @@ Note: connecting `virt-viewer` directly inside an SSH terminal session fails wit
 
 ---
 
-## 12. RDP Screenshots (8 pts) - Status: Partial
+## 12. RDP Screenshots (8 pts) - Status: Complete
 
 Separate from VM Access above. Requires an actual RDP session (not VNC/console) to each Windows VM.
 
-**Done (1 of 2):**
 - Windows Server: live `mstsc` session to `192.168.50.215`, `whoami` confirming `win-7a8ntfqtr7h\administrator` inside the session. Drag in `21-winsrv-rdp-session.png`.
+- Windows 11: live RDP session via Nexterm's built-in RDP client, desktop visible with Settings open and PowerShell confirming `whoami` as `desktop-8qm7o7h\champuser`. Drag in `27-nexterm-rdp-win11.png`.
 
-**Still TODO (1 of 2):**
-- Windows 11: same steps as Windows Server.
-  1. In the Windows 11 console (already accessible via VNC), enable RDP:
-     ```powershell
-     (Get-WmiObject -Class "Win32_TerminalServiceSetting" -Namespace root\cimv2\terminalservices).SetAllowTsConnections(1,1)
-     Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
-     ```
-  2. From your own machine, `mstsc` to `192.168.50.254` (its IP from `ipconfig`).
-  3. Screenshot the connected session. Drag it in here when captured.
-
-Notes on troubleshooting that applied to both VMs:
-- The registry path `HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server` didn't exist on this image when attempted directly, so `Set-ItemProperty` failed. The `Win32_TerminalServiceSetting` WMI method worked instead and doesn't depend on that key already existing.
+Notes on troubleshooting:
+- The registry path `HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server` didn't exist on either image when attempted directly, so `Set-ItemProperty` failed. The `Win32_TerminalServiceSetting` WMI method worked instead and doesn't depend on that key already existing.
 - Enabling RDP via registry/WMI doesn't always take effect immediately. A `Restart-Service TermService -Force` (or a full reboot) was needed before `Test-NetConnection -ComputerName localhost -Port 3389` returned `TcpTestSucceeded: True`.
+- Windows 11 specifically refused direct `mstsc` connections with `STATUS_LOGON_FAILURE (0xC000006D)` even after confirming: RDP enabled via WMI, firewall rules enabled for all profiles, the account present in Remote Desktop Users, and Network Level Authentication disabled via `Win32_TSGeneralSetting.SetUserAuthenticationRequired(0)` followed by a reboot. The same credentials worked immediately over SSH (direct and through Nexterm) and over RDP through Nexterm's own browser-based client, confirming the account and RDP service were both fine — the failure was isolated to `mstsc`'s specific negotiation with this VM, not the credentials or the server. Nexterm's RDP client was used as the working alternative for the required screenshot.
 
 ---
 
-## 13. NextTerm + RDP/SSH (5 pts) - Status: TODO
+## 13. NextTerm + RDP/SSH (5 pts) - Status: Complete
 
-NextTerm container not yet deployed.
+Nexterm (self-hosted SSH/RDP/VNC bastion, `nexterm/aio:latest`) deployed as a Docker container on the `devops` network, port 6989 mapped to 3010 externally.
 
-Steps:
-1. Add a NextTerm container to `main.tf` (or deploy manually) on the Ubuntu VM. Check the course wiki/lesson doc for the recommended NextTerm image.
-2. Once up, open its web UI and screenshot it.
-3. From NextTerm, open SSH sessions to both Windows VMs (if SSH server is enabled there) and screenshot the active connections.
-4. From NextTerm's UI, open an RDP session to Windows 11 and screenshot it.
-5. Drag all screenshots in under this section.
+- Nexterm web UI, logged in as admin, with winsrv/win11 connections listed. Drag in `23-nexterm-ui.png`.
+- SSH session to Windows Server through Nexterm, `whoami` confirming the session is live. Drag in `25-nexterm-ssh-winsrv.png`.
+- SSH session to Windows 11 through Nexterm, `whoami` confirming `desktop-8qm7o7h\champuser`. Drag in `26-nexterm-ssh-win11.png`.
+- RDP session to Windows 11 through Nexterm (also used as the Section 12 RDP proof for Windows 11, see above). Drag in `27-nexterm-rdp-win11.png`.
+
+Setup notes:
+- OpenSSH Server was enabled on both Windows VMs (`Add-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0`, `Start-Service sshd`, firewall rule for port 22) so Nexterm could reach them over SSH.
+- `ENCRYPTION_KEY` env var generated with `openssl rand -base64 32` and set in `terraform.tfvars` for the Nexterm service.
 
 ---
 
