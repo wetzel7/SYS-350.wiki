@@ -11,8 +11,7 @@ Terraform project scaffolded with `kreuzwerker/docker`, `dmacvicar/libvirt` (~> 
 
 ---
 
-## 2. Docker Networks (4 pts) - Status: Complete
-
+## 2. Docker Networks
 Three isolated bridge networks created, one per segment:
 
 | Network | Services |
@@ -28,8 +27,7 @@ Screenshot: `docker network ls` output.
 
 ---
 
-## 3. Docker Containers (10 pts) - Status: Complete
-
+## 3. Docker Containers
 All 9 containers deployed and running across the 3 networks (gitea, mysql, wordpress, drawio, vaultwarden, stirlingpdf, privatebin, excalidraw, homepage).
 
 Screenshot: `docker ps` output showing all 9 containers up.
@@ -38,8 +36,7 @@ Screenshot: `docker ps` output showing all 9 containers up.
 
 ---
 
-## 4. Container Functionality Screenshots (12 pts) - Status: Complete
-
+## 4. Container Functionality Screenshots
 Browser-driven and CLI proof that each service is not just running, but actually functional.
 
 **All 8 of 8 confirmed working:**
@@ -72,8 +69,7 @@ Notes on the HTTPS/secure-context issue (resolved):
 
 ---
 
-## 5. Network Isolation (4 pts) - Status: Complete
-
+## 5. Network Isolation
 Proof that a container on `lsavage-devops-net` cannot reach a container on `lsavage-web-net`.
 
 ```bash
@@ -88,14 +84,12 @@ The timeout confirms the two Docker network segments are isolated from each othe
 
 ---
 
-## 6. Docker Terraform (10 pts)
-
+## 6. Docker Terraform
 Graded directly from `main.tf`'s Docker resources (networks, containers, env vars, volumes). No screenshot required. File is committed to the repo; see Git Repository section below.
 
 ---
 
-## 7. Self-Hosted Apps (4 pts) - Status: Complete
-
+## 7. Self-Hosted Apps
 Two self-hosted picks from selfh.st/apps: excalidraw and homepage.
 
 - excalidraw: canvas and toolbar loaded.
@@ -111,8 +105,7 @@ Notes on the fix applied to get `homepage` working:
 
 ---
 
-## 8. KVM VMs (10 pts) - Status: Complete
-
+## 8. KVM VMs
 All 3 VMs (`lsavage-win-srv`, `lsavage-win11`, `lsavage-ubuntu-srv`) running on the shared hypervisor.
 
 Screenshots: `virsh list --all` showing all 3 running.
@@ -127,8 +120,7 @@ Notes on fixes applied to get here:
 
 ---
 
-## 9. KVM Network (4 pts) - Status: Complete
-
+## 9. KVM Network
 All 3 VMs share `lsavage-corp-lan` (`192.168.50.0/24`, NAT, DHCP `.100`-`.254`) and can reach each other.
 
 Screenshots: `virsh net-list` / `net-dumpxml` / `domifaddr` showing 192.168.50.x addresses.
@@ -140,14 +132,12 @@ Screenshots: `virsh net-list` / `net-dumpxml` / `domifaddr` showing 192.168.50.x
 
 ---
 
-## 10. KVM Terraform (10 pts)
-
+## 10. KVM Terraform
 Graded directly from `main.tf`'s libvirt resources (domains, networks, cloud-init, disks). No screenshot required. File is committed to the repo; see Git Repository section below.
 
 ---
 
-## 11. VM Access Screenshots (12 pts) - Status: Complete
-
+## 11. VM Access Screenshots
 One screenshot per VM showing a successful logged-in session.
 
 - Ubuntu: SSH session as `lsavage@lsavage-ubuntu-srv`, confirming the `#cloud-config` fix works end to end.
@@ -163,8 +153,7 @@ Note: connecting `virt-viewer` directly inside an SSH terminal session fails wit
 
 ---
 
-## 12. RDP Screenshots (8 pts) - Status: Complete
-
+## 12. RDP Screenshots
 Separate from VM Access above. Requires an actual RDP session (not VNC/console) to each Windows VM.
 
 - Windows Server: live `mstsc` session to `192.168.50.215`, `whoami` confirming `win-7a8ntfqtr7h\administrator` inside the session.
@@ -179,8 +168,7 @@ Notes on troubleshooting:
 
 ---
 
-## 13. NextTerm + RDP/SSH (5 pts) - Status: Complete
-
+## 13. NextTerm + RDP/SSH
 Nexterm (self-hosted SSH/RDP/VNC bastion, `nexterm/aio:latest`) deployed as a Docker container on the `devops` network, port 6989 mapped to 3010 externally.
 
 - Nexterm web UI, logged in as admin, with winsrv/win11 connections listed.
@@ -201,8 +189,7 @@ Setup notes:
 
 ---
 
-## 14. Git Repository (4 pts) - Status: Complete
-
+## 14. Git Repository
 Repo contains `enterprise-build/main.tf`, `cloud-init-server.yaml`, `README.md`, `.gitignore`. `.gitignore` excludes `.terraform/`, `*.tfstate*`, `*.tfvars`. `terraform.tfvars` is not committed (contains host-specific paths/secrets). A redacted example lives in the README instead.
 
 Screenshot: `git add` / `git commit` / `git status` showing a clean working tree.
@@ -210,8 +197,7 @@ Screenshot: `git add` / `git commit` / `git status` showing a clean working tree
 
 ---
 
-## 15. Add/Remove Demo (3 pts) - Status: Complete
-
+## 15. Add/Remove Demo
 Removed and restored the `excalidraw` service as a live demo of Terraform-managed add/remove.
 
 1. Commented out the `excalidraw` entry in `terraform.tfvars`.
