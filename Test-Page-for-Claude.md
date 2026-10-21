@@ -38,17 +38,19 @@ Screenshot: `docker ps` output showing all 9 containers up. Drag in `02-docker-p
 
 Browser-driven and CLI proof that each service is not just running, but actually functional.
 
-**Done (6 of 8):**
+**All 8 of 8 confirmed working:**
 - gitea: landing page loads cleanly. Drag in `09-gitea-functional.png`.
 - wordpress: live front-end serving the default "Hello world!" post. Drag in `14-wordpress-functional.png`.
 - drawio: canvas loaded, empty diagram ready. Drag in `10-drawio-functional.png`.
 - stirlingpdf: tool homepage with all tool tiles visible. Drag in `12-stirlingpdf-functional.png`.
 - mysql: no web UI, verified via CLI. `docker exec -it lsavage-mysql mysql -u root -p -e "SHOW DATABASES;"` returns `information_schema`, `mysql`, `performance_schema`, `sys`, and `wordpress`, confirming the database WordPress connects to actually exists. Drag in `17-mysql-functional.png`.
+- privatebin: created and submitted a real paste (AES-256 client-side encryption via the browser's Web Crypto API) through an SSH tunnel to `http://localhost:3004`. Web Crypto only requires a secure context, and `localhost` satisfies that over plain HTTP, so no TLS was needed here. Drag in `32-privatebin-functional.png`.
+- vaultwarden: created an account and logged into a working vault. This app hard-checks `location.protocol === "https:"` in its own code (stricter than the Web Crypto secure-context rule), so the `localhost` trick alone wasn't enough. Fixed by running a throwaway Caddy container as a TLS front end with an internally-issued self-signed cert (`tls internal` in a Caddyfile, bound to hostname `localhost`, reverse-proxying to `lsavage-vaultwarden:80`), tunneled alongside the other ports and accessed at `https://localhost:3444`. Drag in `33-vaultwarden-functional.png`.
 
-**Blocked, documented (2 of 8):** Both `vaultwarden` and `privatebin` use the browser's Web Crypto API for client-side encryption, which browsers only expose over a secure context (HTTPS, or `localhost`). Loading them over plain `http://192.168.3.212:...` throws a crypto error and blocks login/paste creation. This is a real infrastructure gap, not a screenshot problem.
-- `vaultwarden` reachable, blocked by HTTPS requirement. Drag in `11-vaultwarden-https-limitation.png`.
-- `privatebin` reachable, blocked by HTTPS requirement. Drag in `13-privatebin-https-limitation.png`.
-- Fix (optional, not yet done): put a reverse proxy (Caddy/nginx) with a self-signed cert in front of both, or screenshot them from `localhost` on the hypervisor itself instead of over the LAN IP.
+Notes on the HTTPS/secure-context issue (resolved):
+- Both `vaultwarden` and `privatebin` initially failed over plain `http://192.168.3.212:...` because their client-side crypto requires a secure context, which plain HTTP over a LAN IP does not provide.
+- `privatebin` only needs the actual Web Crypto API to be present, and browsers treat `localhost` as a secure context regardless of protocol — so tunneling the port and browsing `http://localhost:<port>` was enough.
+- `vaultwarden` additionally enforces a literal `https:` protocol check in its own app code, so it needed real TLS. A disposable Caddy container (`caddy:latest`, not part of the Terraform-managed infra) was used purely to terminate TLS with an internally-issued cert in front of it for this proof, then removed with `docker rm -f vw-tls`.
 
 ---
 
