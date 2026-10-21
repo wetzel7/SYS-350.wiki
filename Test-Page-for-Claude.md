@@ -163,15 +163,16 @@ Screenshot: `git add` / `git commit` / `git status` showing a clean working tree
 
 ---
 
-## 15. Add/Remove Demo (3 pts) - Status: TODO
+## 15. Add/Remove Demo (3 pts) - Status: Complete
 
-Steps:
-1. Comment out one `services` entry (e.g. `excalidraw`) or one `vms` entry in `terraform.tfvars`.
-2. Run `terraform plan`. Screenshot it showing only that one resource will be destroyed.
-3. Run `terraform apply` (not `destroy`). Screenshot the apply output.
-4. Confirm via `docker ps` / `virsh list --all` that only that resource is gone and everything else is still running. Screenshot that too.
-5. Uncomment the entry and `terraform apply` again to restore it.
-6. Drag the plan/apply/confirmation screenshots in under this section.
+Removed and restored the `excalidraw` service as a live demo of Terraform-managed add/remove.
+
+1. Commented out the `excalidraw` entry in `terraform.tfvars`.
+2. `terraform plan` showed `Plan: 0 to add, 0 to change, 1 to destroy`, with only `docker_container.service["excalidraw"]` in the diff. Drag in `28-addremove-plan.png`.
+3. `terraform apply` destroyed only that container: `Apply complete! Resources: 0 added, 0 changed, 1 destroyed.` Drag in `29-addremove-apply-destroy.png`.
+4. `docker ps` confirmed `lsavage-excalidraw` was gone while all other 9 `lsavage-*` containers stayed up and healthy. Drag in `30-addremove-docker-ps-after.png`.
+5. Uncommented the entry and ran `terraform apply` again: `Plan: 1 to add, 0 to change, 0 to destroy`, then applied successfully.
+6. `docker ps` confirmed `lsavage-excalidraw` back up and healthy, alongside everything else. Drag in `31-addremove-docker-ps-restored.png`.
 
 ---
 
