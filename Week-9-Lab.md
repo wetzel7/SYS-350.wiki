@@ -73,6 +73,9 @@ provider "aws" {
 
 `s3_use_path_style = true` is required so S3 URLs resolve locally.
 
+<img width="480" height="302" alt="image" src="https://github.com/user-attachments/assets/0c280581-5f3b-4695-9c71-4d4f566173be" />
+
+
 ## Lesson 4: S3 static website
 
 Terraform creates a versioned bucket with website hosting and uploads `site/index.html` and `site/error.html` using `source`, `source_hash = filemd5(...)` and `content_type = "text/html"`.
