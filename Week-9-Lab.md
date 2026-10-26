@@ -165,4 +165,4 @@ docker ps -a | grep ec2-i-
 
 ## Source code
 
-Full Terraform and files: https://github.com/wetzel7/SYS-350
+Full Terraform and files: https://github.com/wetzel7/SYS-350/aws
