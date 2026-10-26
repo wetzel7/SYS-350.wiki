@@ -134,6 +134,9 @@ SELECT * FROM students;
 
 <img width="761" height="189" alt="image" src="https://github.com/user-attachments/assets/03b7b1bd-ef29-43c9-96b2-56812d4d9d1e" />
 
+<img width="895" height="724" alt="image" src="https://github.com/user-attachments/assets/ae49d18b-bced-46f1-9457-8615be6ca5db" />
+
+
 ## Lesson 8: PHP + Apache on EC2
 
 `aws_instance.php` uses `user_data` to install `httpd php php-mysqlnd` with `dnf`, write `/var/www/html/index.php`, start `/usr/sbin/php-fpm` and `/usr/sbin/httpd` by absolute path (no `systemctl` in the container), move Apache to port 8080, and write `/tmp/php-ready`.
@@ -143,7 +146,7 @@ docker exec CONTAINER_ID cat /tmp/php-ready
 docker exec CONTAINER_ID curl -s http://localhost:8080/
 ```
 
-*Screenshot: 07-php-marker-and-page.png*
+<img width="670" height="65" alt="image" src="https://github.com/user-attachments/assets/8bfc26a7-8d41-4da5-a52b-5731c76e56d6" />
 
 ## Cleanup
 
@@ -153,7 +156,9 @@ terraform destroy -auto-approve
 docker ps -a | grep ec2-i-
 ```
 
-*Screenshot: 08-terraform-destroy.png*
+<img width="757" height="233" alt="image" src="https://github.com/user-attachments/assets/9d2c15ef-9c06-4555-9ba9-88d94e3aa7c1" />
+
+<img width="748" height="648" alt="image" src="https://github.com/user-attachments/assets/2ff84404-6dfe-442c-ad3b-2c21a169718e" />
 
 ## Source code
 
