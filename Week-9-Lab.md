@@ -34,7 +34,7 @@ docker compose up -d
 curl http://localhost:4566/_floci/health | python3 -m json.tool
 ```
 
-*Screenshot: 01-floci-health.png*
+<img width="665" height="965" alt="image" src="https://github.com/user-attachments/assets/e19a581b-36fc-4b70-ae6a-624789fc19d8" />
 
 ## Lesson 3: Terraform provider config
 
@@ -84,7 +84,7 @@ terraform state list | grep aws_s3_object
 curl http://localhost:4566/my-course-website/index.html
 ```
 
-*Screenshot: 02-s3-objects-and-curl.png*
+<img width="456" height="161" alt="image" src="https://github.com/user-attachments/assets/1a659622-0319-4120-971f-3efb497164ec" />
 
 ## Lesson 5: DynamoDB + Lambda + IAM
 
@@ -97,7 +97,7 @@ export AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_DEFAULT_REGION=us-e
 aws dynamodb list-tables --endpoint-url http://localhost:4566
 ```
 
-*Screenshot: 03-dynamodb-list-tables.png*
+<img width="639" height="208" alt="image" src="https://github.com/user-attachments/assets/16f959eb-7235-4053-81cf-ac4c69e3f990" />
 
 ## Lesson 6: EC2 instance
 
@@ -114,7 +114,7 @@ ssh -i lab-key -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=/dev/nu
 cat /etc/os-release | head -2
 ```
 
-*Screenshot: 04-ec2-ssh-amazon-linux.png*
+<img width="904" height="698" alt="image" src="https://github.com/user-attachments/assets/6c1eeb3e-bfe8-4741-ad03-514174bd83ca" />
 
 ## Lesson 7: RDS PostgreSQL
 
@@ -132,7 +132,7 @@ INSERT INTO students (name) VALUES ('Alice'), ('Bob');
 SELECT * FROM students;
 ```
 
-*Screenshots: 05-rds-available.png, 06-rds-psql-query.png*
+<img width="761" height="189" alt="image" src="https://github.com/user-attachments/assets/03b7b1bd-ef29-43c9-96b2-56812d4d9d1e" />
 
 ## Lesson 8: PHP + Apache on EC2
 
