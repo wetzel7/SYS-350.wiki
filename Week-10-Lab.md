@@ -1,0 +1,299 @@
+# SYS-350 Module 9 Enrichment: Terraform CI/CD on GitHub Actions
+
+Push Terraform to GitHub and let **GitHub Actions** run `fmt → validate → plan → apply → verify → destroy` against the [floci](https://floci.io) AWS emulator running **inside the runner VM**. No AWS account and nothing running on the lab server.
+
+**Lab branch:** [`cicd-floci`](https://github.com/wetzel7/SYS-350/tree/cicd-floci)
+**Services covered:** S3 (static website), DynamoDB, Lambda, IAM
+
+## Repo layout
+
+| Path | Lesson | Purpose |
+|------|--------|---------|
+| `main.tf` | 2 | Provider pointed at floci + S3 site, DynamoDB table, IAM role, Lambda |
+| `site/index.html`, `site/error.html` | 2 | Static site files uploaded to S3 (`<h1>Hello from S3</h1>`) |
+| `lambda/lambda_function.py` | 2 | Python 3.12 handler (`lambda.zip` is built by CI, never committed) |
+| `.gitignore` | 2 | Keeps `.terraform/`, `terraform.tfstate*`, `lambda.zip`, `*.tfvars` out of git |
+| `.github/workflows/cicd.yml` | 3-6 | The pipeline: one `terraform` job on `ubuntu-latest` |
+
+## Lesson 2: Repo, lab branch, and Terraform project
+
+```bash
+git checkout -b cicd-floci
+# create main.tf, site/, lambda/, .gitignore
+git add .
+git commit -m "Terraform project: S3 site, DynamoDB, Lambda"
+git push -u origin cicd-floci
+```
+
+```gitignore
+.terraform/
+terraform.tfstate*
+lambda.zip
+*.tfvars
+```
+
+<!-- SCREENSHOT 1a: repo file list on cicd-floci -->
+
+<!-- SCREENSHOT 1c: commit history on cicd-floci -->
+
+### Provider config against floci
+
+```hcl
+terraform {
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 5.0"
+    }
+  }
+}
+
+provider "aws" {
+  region = "us-east-1"
+
+  endpoints {
+    s3       = "http://localhost:4566"
+    dynamodb = "http://localhost:4566"
+    lambda   = "http://localhost:4566"
+    iam      = "http://localhost:4566"
+  }
+
+  access_key = "test"
+  secret_key = "test"
+
+  skip_credentials_validation = true
+  skip_metadata_api_check     = true
+  skip_requesting_account_id  = true
+
+  s3_use_path_style = true
+}
+
+variable "student_name" {
+  type        = string
+  description = "Short lowercase name used to prefix every resource"
+  default     = "student"
+
+  validation {
+    condition     = can(regex("^[a-z]{2,10}$", var.student_name))
+    error_message = "Student name must be 2-10 lowercase letters."
+  }
+}
+```
+
+Every resource is prefixed with `${var.student_name}-`:
+- `-course-website` bucket with versioning and website hosting (`index.html` / `error.html`); two `aws_s3_object` uploads with `source_hash = filemd5(...)` and `content_type = "text/html"`
+- `-course-items` DynamoDB table, `PAY_PER_REQUEST`, hash key `id` (type S)
+- `-lambda-role` IAM role trusting `lambda.amazonaws.com` (`sts:AssumeRole`)
+- `-items-api` Lambda: `python3.12`, `filename = lambda.zip`, `role = aws_iam_role.lambda.arn`
+
+<!-- SCREENSHOT 1b: main.tf provider block + variable on GitHub -->
+
+## Lesson 3: First workflow (fmt, init, validate)
+
+```yaml
+name: Terraform CI/CD
+
+on:
+  push:
+    branches: [cicd-floci]
+  pull_request:
+    branches: [cicd-floci]
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v4
+
+      - name: Check formatting
+        run: terraform fmt -check -recursive
+
+      - name: Initialize
+        run: terraform init -input=false
+
+      - name: Validate configuration
+        run: terraform validate -no-color
+```
+
+<!-- SCREENSHOT 2b: first green run in the Actions tab -->
+
+### Branch filters: the run that never starts
+
+```bash
+git checkout main
+git commit --allow-empty -m "Does this trigger anything?"
+git push origin main            # no run appears
+
+git checkout cicd-floci
+git commit --allow-empty -m "Now on the lab branch"
+git push origin cicd-floci      # run appears
+```
+
+`push.branches` reads the branch that was **pushed to**, so the commit on `main` started nothing: no red, no green, no run. `pull_request.branches` reads the PR's **target** branch, so a PR into `cicd-floci` runs but a PR into `main` doesn't.
+
+<!-- SCREENSHOT 3a: Actions tab with no run for the main commit -->
+
+<!-- SCREENSHOT 3b: run that appeared for the cicd-floci commit -->
+
+### Beat 1: Formatting
+
+Changed `bucket = "${var.student_name}-course-website"` to `bucket="${var.student_name}-course-website"` with no indent.
+
+```text
+Run terraform fmt -check -recursive
+main.tf
+Error: Process completed with exit code 1.
+```
+
+Fixed with `terraform fmt` and pushed again → green.
+
+<!-- SCREENSHOT 4a: Beat 1 red, Check formatting step expanded -->
+
+<!-- SCREENSHOT 4b: green run after the fmt fix -->
+
+### Beat 2: Undeclared variable
+
+Changed one `var.student_name` to `var.student_nam`. Format passed and Validate failed:
+
+```text
+Error: Reference to undeclared variable
+  on main.tf line NN, in resource "aws_s3_bucket" "website":
+A variable named "student_nam" is not declared.
+```
+
+Fixed the name and pushed again → green.
+
+<!-- SCREENSHOT 4c: Beat 2 red, Validate step expanded -->
+
+<!-- SCREENSHOT 4d: green run after the variable fix -->
+
+## Lesson 4: floci in the pipeline + saved plan
+
+floci runs as a `docker run` step instead of a `services:` container, because Lambda needs `/var/run/docker.sock` mounted and service containers can't mount volumes.
+
+```yaml
+      - name: Start floci
+        run: |
+          docker run -d --name floci -p 4566:4566 \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -e FLOCI_SERVICES_UI_ENABLED=false \
+            floci/floci:latest
+          echo "Waiting for floci..."
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:4566/_floci/health > /dev/null; then
+              echo "floci is healthy"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "floci did not become healthy in time" >&2
+          exit 1
+
+      - name: Plan
+        run: terraform plan -no-color -input=false -out=tfplan
+```
+
+<!-- SCREENSHOT 5a: Start floci "floci is healthy" + Plan green -->
+
+### Beat 3: Missing skip flag
+
+Deleted `skip_requesting_account_id = true`. Format, init, and validate passed, but Plan failed with a credentials error naming **STS**: the provider asked real AWS for the account ID of the dummy keys. Restored the line → green.
+
+<!-- SCREENSHOT 5b: Beat 3 red, Plan step expanded with the STS error -->
+
+<!-- SCREENSHOT 5c: green run after restoring the flag -->
+
+## Lesson 5: Apply, verify, destroy
+
+### Beat 4: Step ordering
+
+The first draft had **Build Lambda package** after **Apply**. Plan passed because `filename` is just a string at plan time. Apply failed:
+
+```text
+no such file or directory: lambda.zip
+```
+
+Moved **Build Lambda package** above **Plan** → Plan and Apply both green.
+
+<!-- SCREENSHOT 6a: Beat 4 red, Apply step expanded -->
+
+<!-- SCREENSHOT 6b: Apply green after moving the build step -->
+
+### Beat 5: Missing env block
+
+With no `env:` block, `TF_VAR_student_name` was empty, so Verify S3 curled `http://localhost:4566/-course-website/index.html` → 404. With the URL hardcoded, Verify DynamoDB and Lambda then failed with `Unable to locate credentials`. Fixed both by adding a **job-level** `env:` block next to `runs-on`:
+
+```yaml
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    env:
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_DEFAULT_REGION: us-east-1
+      TF_VAR_student_name: student
+```
+
+<!-- SCREENSHOT 6c: Beat 5 red, Verify S3 step expanded -->
+
+<!-- SCREENSHOT 6d: Verify S3 / Verify DynamoDB and Lambda green -->
+
+### Final apply-side steps
+
+```yaml
+      - name: Apply
+        if: github.event_name == 'push'
+        run: terraform apply -input=false -auto-approve tfplan
+
+      - name: Verify S3 website
+        if: github.event_name == 'push'
+        run: |
+          curl -sf "http://localhost:4566/${TF_VAR_student_name}-course-website/index.html" | grep "Hello from S3"
+
+      - name: Verify DynamoDB and Lambda
+        if: github.event_name == 'push'
+        run: |
+          aws dynamodb list-tables --endpoint-url http://localhost:4566
+          aws lambda list-functions --endpoint-url http://localhost:4566
+
+      - name: Destroy
+        if: github.event_name == 'push'
+        run: terraform destroy -input=false -auto-approve
+```
+
+<!-- SCREENSHOT 6e: full green run, every step through Destroy -->
+
+## Lesson 6: Pull requests and gating
+
+```bash
+git checkout cicd-floci
+git checkout -b update-greeting
+# edit the <p> under the h1 in site/index.html (keep "Hello from S3")
+git add site/index.html
+git commit -m "Reword the index page paragraph"
+git push -u origin update-greeting
+```
+
+Opened a PR with base `cicd-floci` and compare `update-greeting`. The PR run checked and planned the change, and **Apply, Verify, and Destroy were skipped** because `github.event_name` was `pull_request`. Merging is a push to `cicd-floci`, so the merge run executed every step green.
+
+<!-- SCREENSHOT 7a: PR page, base cicd-floci <- update-greeting -->
+
+<!-- SCREENSHOT 7b: PR run with Apply/Verify/Destroy skipped -->
+
+<!-- SCREENSHOT 7c: post-merge push run, all green -->
+
+## Lesson 7: Deliverables
+
+- **Repo:** https://github.com/wetzel7/SYS-350/tree/cicd-floci
+- **Red run:** see Beats 1-5 above
+- **Final green run:** see Lesson 5 / Lesson 6 merge run
+
+**Reflection:** _TODO_
+
+## Source code
+
+Full Terraform and workflow: https://github.com/wetzel7/SYS-350/tree/cicd-floci
