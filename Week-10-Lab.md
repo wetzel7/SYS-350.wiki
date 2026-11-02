@@ -237,15 +237,55 @@ floci runs as a `docker run` step instead of a `services:` container, because La
         run: terraform plan -no-color -input=false -out=tfplan
 ```
 
-<!-- SCREENSHOT 5a: Start floci "floci is healthy" + Plan green -->
+Run #7 ("Add Start floci and saved Plan steps") went green in 36s. floci pulled `floci/floci:latest`, and the health loop printed `floci is healthy` on its first probe. Plan wrote the saved plan file:
 
-### Beat 3: Missing skip flag
+```text
+Plan: 8 to add, 0 to change, 0 to destroy.
 
-Deleted `skip_requesting_account_id = true`. Format, init, and validate passed, but Plan failed with a credentials error naming **STS**: the provider asked real AWS for the account ID of the dummy keys. Restored the line → green.
+Changes to Outputs:
+  + function_name = "student-items-api"
+  + site_url      = (known after apply)
+  + table_name    = "student-course-items"
 
-<!-- SCREENSHOT 5b: Beat 3 red, Plan step expanded with the STS error -->
+Saved the plan to: tfplan
+```
 
-<!-- SCREENSHOT 5c: green run after restoring the flag -->
+<!-- SCREENSHOT 5a: Actions, run #7 green -->
+
+<!-- SCREENSHOT 5a2: run #7 Start floci expanded, "floci is healthy" -->
+
+<!-- SCREENSHOT 5b: run #7 Plan expanded, "Saved the plan to: tfplan" -->
+
+### Beat 3: Missing skip flag (runs #8 → #9)
+
+```bash
+sed -i '/skip_requesting_account_id/d' cicd-floci/main.tf
+git commit -am "Beat 3: remove skip_requesting_account_id"
+git push origin cicd-floci
+```
+
+Format, init, validate, and Start floci all passed, because the config is still valid HCL. **Plan** failed in run #8. Without the flag, the provider tries to look up the AWS account ID behind the dummy `test` keys, and that lookup leaves floci and goes to real AWS:
+
+```text
+Planning failed. Terraform encountered an error while generating this plan.
+
+Error: Retrieving AWS account details: AWS account ID not previously found and failed retrieving via all available methods.
+Errors: 3 errors occurred:
+  * retrieving account information via iam:GetUser: ... NoSuchEntity: The Access Key with id test cannot be found.
+  * retrieving caller identity from STS: operation error STS: GetCallerIdentity, https response error StatusCode: 403, ... api error InvalidClientTokenId: The security token included in the request is invalid.
+  * retrieving account information via iam:ListRoles: empty response
+
+  with provider["registry.terraform.io/hashicorp/aws"],
+  on main.tf line 12, in provider "aws":
+```
+
+**Reading it:** `STS: GetCallerIdentity` with `403 InvalidClientTokenId` means real AWS's Security Token Service rejected the fake keys. The error points at the `provider "aws"` block, not a resource, and the linked docs name `skip_requesting_account_id`, which is the missing flag. Restoring the line with `git checkout HEAD~1 -- cicd-floci/main.tf` made run #9 green.
+
+<!-- SCREENSHOT 5c: Actions, run #8 red -->
+
+<!-- SCREENSHOT 5d: run #8 Plan expanded, STS GetCallerIdentity error -->
+
+<!-- SCREENSHOT 5e: Actions, run #9 green after restore -->
 
 ## Lesson 5: Apply, verify, destroy
 
