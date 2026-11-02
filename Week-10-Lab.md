@@ -154,37 +154,62 @@ git push origin cicd-floci      # run appears
 
 <!-- SCREENSHOT 3e: cicd-floci commits with green checks -->
 
-### Beat 1: Formatting
+### Beat 1: Formatting (runs #3 → #4)
 
-Changed `bucket = "${var.student_name}-course-website"` to `bucket="${var.student_name}-course-website"` with no indent.
+Broke `fmt` on purpose by changing line 48 from `  bucket = "${var.student_name}-course-website"` to `bucket="${var.student_name}-course-website"`, with no spaces around `=` and no indent.
+
+```bash
+sed -i 's|^  bucket = "\${var.student_name}-course-website"|bucket="${var.student_name}-course-website"|' cicd-floci/main.tf
+git commit -am "Beat 1: break formatting on the bucket line"
+git push origin cicd-floci
+```
+
+<!-- SCREENSHOT 4a: terminal, break + push -->
+
+Run #3 went red at **Check formatting**, and Initialize and Validate were skipped. The log names the file that failed:
 
 ```text
 Run terraform fmt -check -recursive
 main.tf
+Error: Terraform exited with code 3.
 Error: Process completed with exit code 1.
 ```
 
-Fixed with `terraform fmt` and pushed again → green.
+<!-- SCREENSHOT 4b: run #3 red, Check formatting expanded -->
 
-<!-- SCREENSHOT 4a: Beat 1 red, Check formatting step expanded -->
+Fix: `terraform -chdir=cicd-floci fmt` rewrote `main.tf`, and run #4 went green.
 
-<!-- SCREENSHOT 4b: green run after the fmt fix -->
+<!-- SCREENSHOT 4c: terminal, terraform fmt fix + push -->
 
-### Beat 2: Undeclared variable
+<!-- SCREENSHOT 4d: Actions, run #3 red then run #4 green -->
 
-Changed one `var.student_name` to `var.student_nam`. Format passed and Validate failed:
+### Beat 2: Undeclared variable (runs #5 → #6)
+
+Changed `var.student_name` to `var.student_nam` in the bucket name. Formatting was still clean, so **Check formatting** and **Initialize** passed and **Validate configuration** failed:
 
 ```text
-Error: Reference to undeclared variable
-  on main.tf line NN, in resource "aws_s3_bucket" "website":
-A variable named "student_nam" is not declared.
+Run terraform validate -no-color
+Error: Reference to undeclared input variable
+
+  on main.tf line 48, in resource "aws_s3_bucket" "website":
+  48:   bucket = "${var.student_nam}-course-website"
+
+An input variable with the name "student_nam" has not been declared. Did you
+mean "student_name"?
+Error: Terraform exited with code 1.
 ```
 
-Fixed the name and pushed again → green.
+<!-- SCREENSHOT 4e: Actions, run #5 red -->
 
-<!-- SCREENSHOT 4c: Beat 2 red, Validate step expanded -->
+<!-- SCREENSHOT 4f: run #5 Validate configuration expanded, main.tf line 48 -->
 
-<!-- SCREENSHOT 4d: green run after the variable fix -->
+Fix: restored `var.student_name` with `sed`, and run #6 went green.
+
+<!-- SCREENSHOT 4g: terminal, Beat 2 fix + push -->
+
+<!-- SCREENSHOT 4h: Actions, run #6 green -->
+
+**Reading habit:** expand the failed step, find the command that ran, find the first `Error:` line, and read down from there. Beat 1 named the file. Beat 2 named the file, the line, the resource, and even suggested the fix.
 
 ## Lesson 4: floci in the pipeline + saved plan
 
