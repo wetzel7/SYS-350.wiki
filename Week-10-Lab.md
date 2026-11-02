@@ -126,25 +126,33 @@ jobs:
         run: terraform validate -no-color
 ```
 
-<!-- SCREENSHOT 2b: first green run in the Actions tab -->
+Run #1 ("Add CI workflow: fmt, init, validate") went green on the first push: checkout, setup-terraform, fmt, init, and validate all passed.
+
+> **Gotcha:** the first push was rejected with `refusing to allow a Personal Access Token to create or update workflow ... without 'workflow' scope`. My classic PAT only had `repo`. Adding the `workflow` scope to the token fixed it, with no new token needed.
+
+<!-- SCREENSHOT 3a: Actions tab with only run #1 (also shows the first green run) -->
 
 ### Branch filters: the run that never starts
 
 ```bash
-git checkout main
+git checkout master             # this repo's default branch
 git commit --allow-empty -m "Does this trigger anything?"
-git push origin main            # no run appears
+git push origin master           # no run appears
 
 git checkout cicd-floci
 git commit --allow-empty -m "Now on the lab branch"
 git push origin cicd-floci      # run appears
 ```
 
-`push.branches` reads the branch that was **pushed to**, so the commit on `main` started nothing: no red, no green, no run. `pull_request.branches` reads the PR's **target** branch, so a PR into `cicd-floci` runs but a PR into `main` doesn't.
+`push.branches` reads the branch that was **pushed to**, so commit `82a75f6` on `master` started nothing: no red, no green, no run, and no status check on the commit. The empty commit on `cicd-floci` (`21d3f44`) started run #2 right away and went green in 19s. `pull_request.branches` reads the PR's **target** branch, so a PR into `cicd-floci` runs but a PR into `main` doesn't.
 
-<!-- SCREENSHOT 3a: Actions tab with no run for the main commit -->
+<!-- SCREENSHOT 3d: master commit "Does this trigger anything?" with no status check -->
 
-<!-- SCREENSHOT 3b: run that appeared for the cicd-floci commit -->
+<!-- SCREENSHOT 3b: terminal push of "Now on the lab branch" to cicd-floci -->
+
+<!-- SCREENSHOT 3c: Actions tab, run #2 "Now on the lab branch" appeared -->
+
+<!-- SCREENSHOT 3e: cicd-floci commits with green checks -->
 
 ### Beat 1: Formatting
 
