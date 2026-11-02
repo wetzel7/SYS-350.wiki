@@ -4,22 +4,26 @@ Push Terraform to GitHub and let **GitHub Actions** run `fmt → validate → pl
 
 **Lab branch:** [`cicd-floci`](https://github.com/wetzel7/SYS-350/tree/cicd-floci)
 **Services covered:** S3 (static website), DynamoDB, Lambda, IAM
+**Project folder:** the Terraform project lives in [`cicd-floci/`](https://github.com/wetzel7/SYS-350/tree/cicd-floci/cicd-floci), next to my earlier labs. The workflow has to sit at the repo root (`.github/workflows/`), so it runs every step from that folder with `defaults.run.working-directory`.
 
 ## Repo layout
 
 | Path | Lesson | Purpose |
 |------|--------|---------|
-| `main.tf` | 2 | Provider pointed at floci + S3 site, DynamoDB table, IAM role, Lambda |
-| `site/index.html`, `site/error.html` | 2 | Static site files uploaded to S3 (`<h1>Hello from S3</h1>`) |
-| `lambda/lambda_function.py` | 2 | Python 3.12 handler (`lambda.zip` is built by CI, never committed) |
-| `.gitignore` | 2 | Keeps `.terraform/`, `terraform.tfstate*`, `lambda.zip`, `*.tfvars` out of git |
-| `.github/workflows/cicd.yml` | 3-6 | The pipeline: one `terraform` job on `ubuntu-latest` |
+| `cicd-floci/main.tf` | 2 | Provider pointed at floci + S3 site, DynamoDB table, IAM role, Lambda |
+| `cicd-floci/site/index.html`, `site/error.html` | 2 | Static site files uploaded to S3 (`<h1>Hello from S3</h1>`) |
+| `cicd-floci/lambda/lambda_function.py` | 2 | Python 3.12 handler (`lambda.zip` is built by CI, never committed) |
+| `cicd-floci/.gitignore` | 2 | Keeps `.terraform/`, `terraform.tfstate*`, `lambda.zip`, `*.tfvars` out of git |
+| `cicd-floci/.terraform.lock.hcl` | 2 | Pins the exact AWS provider version so every CI run resolves the same one |
+| `.github/workflows/cicd.yml` (repo root) | 3-6 | The pipeline: one `terraform` job on `ubuntu-latest` |
 
 ## Lesson 2: Repo, lab branch, and Terraform project
 
 ```bash
 git checkout -b cicd-floci
+mkdir cicd-floci && cd cicd-floci
 # create main.tf, site/, lambda/, .gitignore
+terraform fmt -check && terraform init   # creates .terraform.lock.hcl
 git add .
 git commit -m "Terraform project: S3 site, DynamoDB, Lambda"
 git push -u origin cicd-floci
@@ -102,6 +106,9 @@ on:
 jobs:
   terraform:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cicd-floci
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -296,4 +303,5 @@ Opened a PR with base `cicd-floci` and compare `update-greeting`. The PR run che
 
 ## Source code
 
-Full Terraform and workflow: https://github.com/wetzel7/SYS-350/tree/cicd-floci
+Full Terraform: https://github.com/wetzel7/SYS-350/tree/cicd-floci/cicd-floci
+Workflow: https://github.com/wetzel7/SYS-350/blob/cicd-floci/.github/workflows/cicd.yml
