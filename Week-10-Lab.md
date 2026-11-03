@@ -36,9 +36,9 @@ lambda.zip
 *.tfvars
 ```
 
-<!-- SCREENSHOT 1a: repo file list on cicd-floci -->
+<img width="770" height="500" alt="image" src="https://github.com/user-attachments/assets/0a7343d9-383a-4b46-9bea-1ec34631935b" />
 
-<!-- SCREENSHOT 1c: commit history on cicd-floci -->
+<img width="486" height="113" alt="image" src="https://github.com/user-attachments/assets/afa88f7f-735c-4112-9a1f-b34709b7e67b" />
 
 ### Provider config against floci
 
@@ -90,7 +90,7 @@ Every resource is prefixed with `${var.student_name}-`:
 - `-lambda-role` IAM role trusting `lambda.amazonaws.com` (`sts:AssumeRole`)
 - `-items-api` Lambda: `python3.12`, `filename = lambda.zip`, `role = aws_iam_role.lambda.arn`
 
-<!-- SCREENSHOT 1b: main.tf provider block + variable on GitHub -->
+<img width="556" height="905" alt="image" src="https://github.com/user-attachments/assets/742b0754-25f9-4e52-80e8-32530d67da7b" />
 
 ## Lesson 3: First workflow (fmt, init, validate)
 
@@ -130,7 +130,7 @@ Run #1 ("Add CI workflow: fmt, init, validate") went green on the first push: ch
 
 > **Gotcha:** the first push was rejected with `refusing to allow a Personal Access Token to create or update workflow ... without 'workflow' scope`. My classic PAT only had `repo`. Adding the `workflow` scope to the token fixed it, with no new token needed.
 
-<!-- SCREENSHOT 3a: Actions tab with only run #1 (also shows the first green run) -->
+<img width="794" height="563" alt="image" src="https://github.com/user-attachments/assets/9cfe9686-bb48-480e-a267-14904aa6ad13" />
 
 ### Branch filters: the run that never starts
 
