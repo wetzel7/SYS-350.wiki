@@ -287,25 +287,51 @@ Errors: 3 errors occurred:
 
 <!-- SCREENSHOT 5e: Actions, run #9 green after restore -->
 
-## Lesson 5: Apply, verify, destroy
+## Lesson 5: Apply, verify, destroy (runs #10 → #14)
 
-### Beat 4: Step ordering
+Four steps join the workflow, and every deploy-side step is gated with `if: github.event_name == 'push'`. Apply consumes the saved `tfplan` instead of re-planning.
 
-The first draft had **Build Lambda package** after **Apply**. Plan passed because `filename` is just a string at plan time. Apply failed:
+### Beat 4: Step ordering (run #10)
+
+The first draft put **Build Lambda package** *after* **Apply**. Plan passed, because the Lambda's `filename` is just a string at plan time and there's no `source_hash` telling the provider to open the file. Apply created 7 of 8 resources, then failed on the Lambda:
 
 ```text
-no such file or directory: lambda.zip
+aws_s3_bucket_versioning.website: Creation complete after 2s [id=student-course-website]
+
+Error: reading ZIP file (./lambda.zip): open ./lambda.zip: no such file or directory
+
+  with aws_lambda_function.api,
+  on main.tf line 108, in resource "aws_lambda_function" "api":
+ 108: resource "aws_lambda_function" "api" {
 ```
 
-Moved **Build Lambda package** above **Plan** → Plan and Apply both green.
+Build Lambda package, Verify S3, and Verify DynamoDB/Lambda never ran. **Fix:** I moved Build Lambda package up, right after Validate and before Start floci and Plan. The pipeline is a dependency graph: `lambda.zip` is an input to Apply, so the step that writes it has to come first.
 
-<!-- SCREENSHOT 6a: Beat 4 red, Apply step expanded -->
+<!-- SCREENSHOT 6a: run #10, Apply expanded, lambda.zip no such file or directory -->
 
-<!-- SCREENSHOT 6b: Apply green after moving the build step -->
+### Beat 5: Missing env block (runs #11 → #13)
 
-### Beat 5: Missing env block
+With the build moved, run #11 got `Apply complete! Resources: 8 added`. Then **Verify S3 website** failed with exit code 1. There was no `env:` block, so `${TF_VAR_student_name}` expanded to nothing, and the curl hit `http://localhost:4566/-course-website/index.html`. That returned a 404, so `curl -f` exited nonzero and `grep` found nothing.
 
-With no `env:` block, `TF_VAR_student_name` was empty, so Verify S3 curled `http://localhost:4566/-course-website/index.html` → 404. With the URL hardcoded, Verify DynamoDB and Lambda then failed with `Unable to locate credentials`. Fixed both by adding a **job-level** `env:` block next to `runs-on`:
+<!-- SCREENSHOT 6b: run #11, Apply green, Verify S3 website red -->
+
+Hardcoding the bucket name (run #12) made Verify S3 pass, which uncovered the next failure. The AWS CLI, unlike the Terraform provider, has no inline credentials. It stopped first on the missing region:
+
+```text
+aws: [ERROR]: An error occurred (NoRegion): You must specify a region.
+```
+
+<!-- SCREENSHOT 6c: run #12, Verify DynamoDB and Lambda red, NoRegion -->
+
+Setting only `AWS_DEFAULT_REGION` (run #13) got past that and showed the credentials error:
+
+```text
+aws: [ERROR]: An error occurred (NoCredentials): Unable to locate credentials.
+```
+
+<!-- SCREENSHOT 6c2: run #13, Verify S3 green (Hello from S3), Verify DynamoDB and Lambda red, Unable to locate credentials -->
+
+**Fix (run #14):** I put the URL back to `${TF_VAR_student_name}` and added one **job-level** `env:` block beside `runs-on:`. Each `run:` step is a fresh shell, so an `export` in one step wouldn't reach the next. The job `env:` gives every step the same four variables:
 
 ```yaml
 jobs:
@@ -316,11 +342,12 @@ jobs:
       AWS_SECRET_ACCESS_KEY: test
       AWS_DEFAULT_REGION: us-east-1
       TF_VAR_student_name: student
+    defaults:
+      run:
+        working-directory: cicd-floci
 ```
 
-<!-- SCREENSHOT 6c: Beat 5 red, Verify S3 step expanded -->
-
-<!-- SCREENSHOT 6d: Verify S3 / Verify DynamoDB and Lambda green -->
+<!-- SCREENSHOT 6d: cicd.yml on GitHub, job-level env block -->
 
 ### Final apply-side steps
 
@@ -345,7 +372,25 @@ jobs:
         run: terraform destroy -input=false -auto-approve
 ```
 
-<!-- SCREENSHOT 6e: full green run, every step through Destroy -->
+### The full green run (#14)
+
+Run #14 ("Beat 5 fix: job-level env block, add Destroy") succeeded in 1m 7s. Every step was green: checkout, setup, fmt, init, validate, build, Start floci, Plan, Apply (8 added), Verify S3 (`<h1>Hello from S3</h1>`), Verify DynamoDB and Lambda, and Destroy:
+
+```text
+aws_lambda_function.api: Destruction complete after 0s
+aws_iam_role.lambda: Destruction complete after 0s
+aws_s3_bucket.website: Destruction complete after 0s
+
+Destroy complete! Resources: 8 destroyed.
+```
+
+Terraform walked the dependency graph backwards. The Lambda went before the IAM role it assumes, and the S3 objects went before the bucket that holds them.
+
+<!-- SCREENSHOT 6e: run #14 summary, Success -->
+
+<!-- SCREENSHOT 6f: run #14, all steps green, Verify S3 expanded -->
+
+<!-- SCREENSHOT 6g: run #14, Destroy complete, 8 destroyed -->
 
 ## Lesson 6: Pull requests and gating
 
