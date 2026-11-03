@@ -146,14 +146,13 @@ git push origin cicd-floci      # run appears
 
 `push.branches` reads the branch that was **pushed to**, so commit `82a75f6` on `master` started nothing: no red, no green, no run, and no status check on the commit. The empty commit on `cicd-floci` (`21d3f44`) started run #2 right away and went green in 19s. `pull_request.branches` reads the PR's **target** branch, so a PR into `cicd-floci` runs but a PR into `main` doesn't.
 
-<!-- SCREENSHOT 3d: master commit "Does this trigger anything?" with no status check -->
+<img width="774" height="632" alt="image" src="https://github.com/user-attachments/assets/6b105b4f-f750-4b10-b58d-f3639649bdf7" />
 
-<!-- SCREENSHOT 3b: terminal push of "Now on the lab branch" to cicd-floci -->
+<img width="870" height="380" alt="image" src="https://github.com/user-attachments/assets/30318794-1683-466e-8a40-2e4fad1b0842" />
 
-<!-- SCREENSHOT 3c: Actions tab, run #2 "Now on the lab branch" appeared -->
+<img width="778" height="711" alt="image" src="https://github.com/user-attachments/assets/ced4bcc4-4f7e-42ff-b094-2417efeedd12" />
 
-<!-- SCREENSHOT 3e: cicd-floci commits with green checks -->
-
+<img width="789" height="814" alt="image" src="https://github.com/user-attachments/assets/58f2c33c-155a-458d-a0a6-c06efa333dad" />
 ### Beat 1: Formatting (runs #3 → #4)
 
 Broke `fmt` on purpose by changing line 48 from `  bucket = "${var.student_name}-course-website"` to `bucket="${var.student_name}-course-website"`, with no spaces around `=` and no indent.
@@ -164,7 +163,7 @@ git commit -am "Beat 1: break formatting on the bucket line"
 git push origin cicd-floci
 ```
 
-<!-- SCREENSHOT 4a: terminal, break + push -->
+<img width="1107" height="555" alt="image" src="https://github.com/user-attachments/assets/380fb0a8-bc0a-434a-af63-343ae356a097" />
 
 Run #3 went red at **Check formatting**, and Initialize and Validate were skipped. The log names the file that failed:
 
@@ -175,13 +174,13 @@ Error: Terraform exited with code 3.
 Error: Process completed with exit code 1.
 ```
 
-<!-- SCREENSHOT 4b: run #3 red, Check formatting expanded -->
+<img width="780" height="691" alt="image" src="https://github.com/user-attachments/assets/db4320a8-a1d5-422c-b971-7958af2ce953" />
 
 Fix: `terraform -chdir=cicd-floci fmt` rewrote `main.tf`, and run #4 went green.
 
-<!-- SCREENSHOT 4c: terminal, terraform fmt fix + push -->
+<img width="699" height="364" alt="image" src="https://github.com/user-attachments/assets/2097c687-8980-4251-a518-53e081dadb0b" />
 
-<!-- SCREENSHOT 4d: Actions, run #3 red then run #4 green -->
+<img width="785" height="641" alt="image" src="https://github.com/user-attachments/assets/86b5c907-4c9c-4284-aa93-3e6c62c1dc8f" />
 
 ### Beat 2: Undeclared variable (runs #5 → #6)
 
@@ -199,15 +198,15 @@ mean "student_name"?
 Error: Terraform exited with code 1.
 ```
 
-<!-- SCREENSHOT 4e: Actions, run #5 red -->
+<img width="780" height="550" alt="image" src="https://github.com/user-attachments/assets/769d7edd-6a24-47fc-a54c-4e0b4c5cdb71" />
 
-<!-- SCREENSHOT 4f: run #5 Validate configuration expanded, main.tf line 48 -->
+<img width="451" height="328" alt="image" src="https://github.com/user-attachments/assets/e09798d4-f753-4d01-b61e-e1db329c2931" />
 
 Fix: restored `var.student_name` with `sed`, and run #6 went green.
 
-<!-- SCREENSHOT 4g: terminal, Beat 2 fix + push -->
+<img width="913" height="324" alt="image" src="https://github.com/user-attachments/assets/cc8605be-d8ea-4806-8f85-6a4358ba1f59" />
 
-<!-- SCREENSHOT 4h: Actions, run #6 green -->
+<img width="454" height="521" alt="image" src="https://github.com/user-attachments/assets/83be2c58-959b-4493-9abc-7bc42383ddc3" />
 
 **Reading habit:** expand the failed step, find the command that ran, find the first `Error:` line, and read down from there. Beat 1 named the file. Beat 2 named the file, the line, the resource, and even suggested the fix.
 
@@ -250,11 +249,11 @@ Changes to Outputs:
 Saved the plan to: tfplan
 ```
 
-<!-- SCREENSHOT 5a: Actions, run #7 green -->
+<img width="594" height="167" alt="image" src="https://github.com/user-attachments/assets/75cb487d-7f5b-4874-b304-1e0b6b71ede8" />
 
-<!-- SCREENSHOT 5a2: run #7 Start floci expanded, "floci is healthy" -->
+<img width="800" height="761" alt="image" src="https://github.com/user-attachments/assets/204c9179-8548-4bce-82ec-d6be9640ad3e" />
 
-<!-- SCREENSHOT 5b: run #7 Plan expanded, "Saved the plan to: tfplan" -->
+<img width="800" height="761" alt="image" src="https://github.com/user-attachments/assets/6329a444-5287-4244-9e0e-5a814223f790" />
 
 ### Beat 3: Missing skip flag (runs #8 → #9)
 
@@ -281,11 +280,10 @@ Errors: 3 errors occurred:
 
 **Reading it:** `STS: GetCallerIdentity` with `403 InvalidClientTokenId` means real AWS's Security Token Service rejected the fake keys. The error points at the `provider "aws"` block, not a resource, and the linked docs name `skip_requesting_account_id`, which is the missing flag. Restoring the line with `git checkout HEAD~1 -- cicd-floci/main.tf` made run #9 green.
 
-<!-- SCREENSHOT 5c: Actions, run #8 red -->
+<img width="923" height="437" alt="image" src="https://github.com/user-attachments/assets/d0d8f00a-ccb2-40a6-bb8f-0b6e59dfd426" />
+<img width="800" height="761" alt="image" src="https://github.com/user-attachments/assets/ae38c6e4-370d-4b95-8409-ef3af1a9be13" />
 
-<!-- SCREENSHOT 5d: run #8 Plan expanded, STS GetCallerIdentity error -->
-
-<!-- SCREENSHOT 5e: Actions, run #9 green after restore -->
+<img width="600" height="210" alt="image" src="https://github.com/user-attachments/assets/e4e02459-6d47-4c39-a191-0d3f5c2302d4" />
 
 ## Lesson 5: Apply, verify, destroy (runs #10 → #14)
 
@@ -307,13 +305,13 @@ Error: reading ZIP file (./lambda.zip): open ./lambda.zip: no such file or direc
 
 Build Lambda package, Verify S3, and Verify DynamoDB/Lambda never ran. **Fix:** I moved Build Lambda package up, right after Validate and before Start floci and Plan. The pipeline is a dependency graph: `lambda.zip` is an input to Apply, so the step that writes it has to come first.
 
-<!-- SCREENSHOT 6a: run #10, Apply expanded, lambda.zip no such file or directory -->
+<img width="914" height="934" alt="image" src="https://github.com/user-attachments/assets/2f808627-d3c7-4846-95af-86fced3a3b30" />
 
 ### Beat 5: Missing env block (runs #11 → #13)
 
 With the build moved, run #11 got `Apply complete! Resources: 8 added`. Then **Verify S3 website** failed with exit code 1. There was no `env:` block, so `${TF_VAR_student_name}` expanded to nothing, and the curl hit `http://localhost:4566/-course-website/index.html`. That returned a 404, so `curl -f` exited nonzero and `grep` found nothing.
 
-<!-- SCREENSHOT 6b: run #11, Apply green, Verify S3 website red -->
+<img width="913" height="568" alt="image" src="https://github.com/user-attachments/assets/b640e0e6-5bb6-433c-b803-8ab0531a0c6f" />
 
 Hardcoding the bucket name (run #12) made Verify S3 pass, which uncovered the next failure. The AWS CLI, unlike the Terraform provider, has no inline credentials. It stopped first on the missing region:
 
@@ -321,15 +319,14 @@ Hardcoding the bucket name (run #12) made Verify S3 pass, which uncovered the ne
 aws: [ERROR]: An error occurred (NoRegion): You must specify a region.
 ```
 
-<!-- SCREENSHOT 6c: run #12, Verify DynamoDB and Lambda red, NoRegion -->
+<img width="884" height="913" alt="image" src="https://github.com/user-attachments/assets/f434f2e6-8fc0-46eb-a576-63146a6dd008" />
 
 Setting only `AWS_DEFAULT_REGION` (run #13) got past that and showed the credentials error:
 
 ```text
 aws: [ERROR]: An error occurred (NoCredentials): Unable to locate credentials.
 ```
-
-<!-- SCREENSHOT 6c2: run #13, Verify S3 green (Hello from S3), Verify DynamoDB and Lambda red, Unable to locate credentials -->
+<img width="860" height="592" alt="image" src="https://github.com/user-attachments/assets/1082fed8-e6d9-4897-a62c-a68758c71c73" />
 
 **Fix (run #14):** I put the URL back to `${TF_VAR_student_name}` and added one **job-level** `env:` block beside `runs-on:`. Each `run:` step is a fresh shell, so an `export` in one step wouldn't reach the next. The job `env:` gives every step the same four variables:
 
@@ -347,7 +344,7 @@ jobs:
         working-directory: cicd-floci
 ```
 
-<!-- SCREENSHOT 6d: cicd.yml on GitHub, job-level env block -->
+<img width="800" height="761" alt="image" src="https://github.com/user-attachments/assets/dfe22da4-f427-4b73-a00d-b684d5e1b4d7" />
 
 ### Final apply-side steps
 
@@ -386,11 +383,11 @@ Destroy complete! Resources: 8 destroyed.
 
 Terraform walked the dependency graph backwards. The Lambda went before the IAM role it assumes, and the S3 objects went before the bucket that holds them.
 
-<!-- SCREENSHOT 6e: run #14 summary, Success -->
+<img width="910" height="612" alt="image" src="https://github.com/user-attachments/assets/8fd6bdff-9e54-4690-8ecb-660a99a24abf" />
 
-<!-- SCREENSHOT 6f: run #14, all steps green, Verify S3 expanded -->
+<img width="800" height="761" alt="image" src="https://github.com/user-attachments/assets/55ccb584-e429-4a45-885b-225969cd3e3a" />
 
-<!-- SCREENSHOT 6g: run #14, Destroy complete, 8 destroyed -->
+<img width="800" height="761" alt="image" src="https://github.com/user-attachments/assets/5bfc5faa-e9fa-4c44-84b4-54fb79624dea" />
 
 ## Lesson 6: Pull requests and gating (runs #15 → #16)
 
@@ -406,15 +403,15 @@ I only edited the paragraph. The `<h1>Hello from S3</h1>` stayed, because Verify
 
 **PR run (#15, event `pull_request`):** checkout, setup, fmt, init, validate, build, Start floci, and Plan all ran green. **Apply, Verify S3 website, Verify DynamoDB and Lambda, and Destroy were skipped.** On this run `github.event_name` was `'pull_request'`, so `if: github.event_name == 'push'` was false. The change was plan-checked against a live floci but not deployed.
 
-<!-- SCREENSHOT 7a: PR #1 into cicd-floci, all checks passed -->
+<img width="800" height="761" alt="image" src="https://github.com/user-attachments/assets/e5a0f378-6a67-40dc-8d21-30abefa12129" />
 
-<!-- SCREENSHOT 7b: run #15, Plan green, Apply/Verify/Destroy skipped -->
+<img width="800" height="761" alt="image" src="https://github.com/user-attachments/assets/a56f0679-b27c-482e-a11f-58c6b0b739d5" />
 
 **Merge run (#16, event `push`):** merging PR #1 created commit `0f4d1a8` on `cicd-floci`. That's a push, so every step ran and went green in 1m 2s: Apply deployed the edited site, Verify S3 still grepped `<h1>Hello from S3</h1>`, the CLI listed the table and the function, and Destroy cleaned up.
 
-<!-- SCREENSHOT 7d: run #16 summary, triggered via push, Success -->
+<img width="800" height="761" alt="image" src="https://github.com/user-attachments/assets/7d0ede2a-95e1-41ca-95e1-969e582d714d" />
 
-<!-- SCREENSHOT 7c: run #16, every step green through Destroy -->
+<img width="800" height="761" alt="image" src="https://github.com/user-attachments/assets/d679852c-ee48-4e05-92b3-dc228eb340e1" />
 
 The trigger is `pull_request`, **not** `pull_request_target`. `pull_request_target` would run with write access and secrets on code the PR author controls.
 
