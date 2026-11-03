@@ -436,7 +436,7 @@ The trigger is `pull_request`, **not** `pull_request_target`. `pull_request_targ
 
 ### Reflection
 
-_TODO_
+The failure that taught me the most was Beat 5: Verify S3 failed with nothing more than exit code 1, and the AWS CLI then failed twice (first `NoRegion`, then `Unable to locate credentials`), even though Terraform had just applied successfully with the same dummy keys. That showed me the provider and the CLI get credentials in completely different ways, and since every `run:` step starts a fresh shell, anything a pipeline needs has to come from one job-level `env:` block, not an `export` in a single step. It also taught me to read a red log top-down to the first `Error:` line, which is how the STS message in Beat 3 pointed straight at the missing `skip_requesting_account_id` flag.
 
 ## Source code
 
