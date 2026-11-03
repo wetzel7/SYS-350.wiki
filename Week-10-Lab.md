@@ -392,32 +392,51 @@ Terraform walked the dependency graph backwards. The Lambda went before the IAM 
 
 <!-- SCREENSHOT 6g: run #14, Destroy complete, 8 destroyed -->
 
-## Lesson 6: Pull requests and gating
+## Lesson 6: Pull requests and gating (runs #15 → #16)
 
 ```bash
 git checkout cicd-floci
 git checkout -b update-greeting
-# edit the <p> under the h1 in site/index.html (keep "Hello from S3")
-git add site/index.html
-git commit -m "Reword the index page paragraph"
+sed -i 's|<p>Deployed by Terraform from a GitHub Actions run.</p>|<p>Updated through a pull request, then deployed by the merge run.</p>|' cicd-floci/site/index.html
+git commit -am "Reword the index page paragraph"
 git push -u origin update-greeting
 ```
 
-Opened a PR with base `cicd-floci` and compare `update-greeting`. The PR run checked and planned the change, and **Apply, Verify, and Destroy were skipped** because `github.event_name` was `pull_request`. Merging is a push to `cicd-floci`, so the merge run executed every step green.
+I only edited the paragraph. The `<h1>Hello from S3</h1>` stayed, because Verify S3 greps for it. I opened [PR #1](https://github.com/wetzel7/SYS-350/pull/1) with **base `cicd-floci` ← compare `update-greeting`**. GitHub defaults the base to `master`, and a PR into `master` would start no run, because `pull_request.branches` reads the PR's target branch.
 
-<!-- SCREENSHOT 7a: PR page, base cicd-floci <- update-greeting -->
+**PR run (#15, event `pull_request`):** checkout, setup, fmt, init, validate, build, Start floci, and Plan all ran green. **Apply, Verify S3 website, Verify DynamoDB and Lambda, and Destroy were skipped.** On this run `github.event_name` was `'pull_request'`, so `if: github.event_name == 'push'` was false. The change was plan-checked against a live floci but not deployed.
 
-<!-- SCREENSHOT 7b: PR run with Apply/Verify/Destroy skipped -->
+<!-- SCREENSHOT 7a: PR #1 into cicd-floci, all checks passed -->
 
-<!-- SCREENSHOT 7c: post-merge push run, all green -->
+<!-- SCREENSHOT 7b: run #15, Plan green, Apply/Verify/Destroy skipped -->
 
-## Lesson 7: Deliverables
+**Merge run (#16, event `push`):** merging PR #1 created commit `0f4d1a8` on `cicd-floci`. That's a push, so every step ran and went green in 1m 2s: Apply deployed the edited site, Verify S3 still grepped `<h1>Hello from S3</h1>`, the CLI listed the table and the function, and Destroy cleaned up.
 
-- **Repo:** https://github.com/wetzel7/SYS-350/tree/cicd-floci
-- **Red run:** see Beats 1-5 above
-- **Final green run:** see Lesson 5 / Lesson 6 merge run
+<!-- SCREENSHOT 7d: run #16 summary, triggered via push, Success -->
 
-**Reflection:** _TODO_
+<!-- SCREENSHOT 7c: run #16, every step green through Destroy -->
+
+The trigger is `pull_request`, **not** `pull_request_target`. `pull_request_target` would run with write access and secrets on code the PR author controls.
+
+## Lesson 7: Why destroy, and what changes with real infrastructure
+
+- **Destroy every run:** the runner VM and floci die at the end of the job anyway, but Destroy proves the config can undo itself. Terraform walks the dependency graph backwards: Lambda before its IAM role, objects before their bucket.
+- **State:** here `terraform.tfstate` lives on the runner's disk and disappears with it. Real pipelines use a remote backend, such as S3 with a lock table or HCP Terraform.
+- **Credentials:** `test`/`test` in YAML is only safe because floci ignores them. Real keys belong in GitHub secrets or short-lived OIDC tokens.
+- **Gated apply:** plan on the PR and apply after merge. That's the shape from Lesson 6, plus branch protection on the deploy branch.
+
+## Deliverables
+
+| # | Deliverable | Where |
+|---|-------------|-------|
+| 1 | Repo URL on branch `cicd-floci` | https://github.com/wetzel7/SYS-350/tree/cicd-floci |
+| 2 | Red run with the failed step expanded | Beats 1-5 above (e.g. run #8 STS error, run #10 `lambda.zip`) |
+| 3 | Final green run, all steps through Destroy | Run #14 (Lesson 5) and merge run #16 (Lesson 6) |
+| 4 | Reflection | below |
+
+### Reflection
+
+_TODO_
 
 ## Source code
 
