@@ -36,7 +36,7 @@ ansible-lab/
 
 `lab-guide.pdf` (the course handout), `CLAUDE.md`, `evidence.md`, Terraform state, and the playbook run logs (`*.log`) are also excluded, so the repository holds only the lab's own code.
 
-> 📸 **01 — Repository tree and .gitignore** (drop `01-repo-tree-gitignore.png` here)
+**Screenshot 01: Repository tree and .gitignore**
 
 <img width="551" height="595" alt="01-repo-tree-gitignore" src="https://github.com/user-attachments/assets/6259bc6b-deb4-447f-9de4-df074ba3391a" />
 
@@ -56,13 +56,13 @@ resource "local_file" "inventory" {
 
 The DC's address comes from `local.windows[local.dc_key].ip`. That expression indexes the merged map of Windows VMs with the key of the `win2025core` entry and reads the static IP that `terraform.tfvars` pins for it (`192.168.122.20`). A DHCP host reservation keeps the address stable across rebuilds, and the client's DNS and the domain join both depend on it.
 
-> 📸 **02 — terraform apply writing ansible/inventory.ini** (drop `02-terraform-apply-inventory.png` here)
+**Screenshot 02: terraform apply writing ansible/inventory.ini**
 
 <img width="1089" height="494" alt="02-terraform-apply-inventory" src="https://github.com/user-attachments/assets/ea796849-55b0-482d-83e9-6d15088af82a" />
 
 The generated file has the `[dc]` and `[windows_clients]` groups, a `[windows:children]` parent group that covers both, and `[all:vars]` with the values every playbook reads (`ad_domain`, `dc_ip`, `student_name`). The header line says the file is generated, and `git check-ignore` confirms Git ignores it.
 
-> 📸 **03 — Generated inventory.ini and git check-ignore** (drop `03-inventory-ini.png` here)
+**Screenshot 03: Generated inventory.ini and git check-ignore**
 
 <img width="505" height="513" alt="03-inventory-ini" src="https://github.com/user-attachments/assets/c6bbbfd4-d189-433e-a50d-928cd87c9c1c" />
 
@@ -105,11 +105,11 @@ ansible_user: "lsavage\\Administrator"
 ansible_password: "{{ domain_admin_password }}"
 ```
 
-> 📸 **04 — group_vars/all.yml and group_vars/windows.yml** (drop `04-group-vars.png` here)
+**Screenshot 04: group_vars/all.yml and group_vars/windows.yml**
 
 <img width="525" height="350" alt="04-group-vars" src="https://github.com/user-attachments/assets/d2b2bf4e-d264-4872-9023-d10915654c82" />
 
-> 📸 **05 — host_vars/dc.yml and host_vars/client.yml** (drop `05-host-vars.png` here)
+**Screenshot 05: host_vars/dc.yml and host_vars/client.yml**
 
 <img width="499" height="180" alt="05-host-vars" src="https://github.com/user-attachments/assets/823fea5a-46aa-4f19-8378-3a3644c81e90" />
 
@@ -132,17 +132,17 @@ New-NetFirewallRule -DisplayName WinRM-Any -Direction Inbound -Protocol TCP -Act
 - **`LocalAccountTokenFilterPolicy`:** `Enable-PSRemoting` writes this registry value, which gives remote logons by local administrators a full token. Without it, Windows gives them a UAC-filtered token and Ansible modules fail in confusing ways.
 - **The all-profiles firewall rule:** Firewall rules apply only to the network profiles they name. After the DC is promoted, its NIC profile changes to *Domain*, and a rule scoped to Public or Private stops matching. Using `-Profile Any` keeps port 5985 reachable through that change.
 
-> 📸 **06 — DC (lsavage-win2025core, Administrator): Enable-PSRemoting + WinRM-Any rule, Profile Any** (drop `06-dc-enable-psremoting.png` here)
+**Screenshot 06: DC (lsavage-win2025core, Administrator): Enable-PSRemoting + WinRM-Any rule, Profile Any**
 
 <img width="863" height="484" alt="06-dc-enable-psremoting" src="https://github.com/user-attachments/assets/075229e9-230b-47ad-82c4-ef8c46db3af6" />
 
-> 📸 **07 — Client (lsavage-win11, champuser): Enable-PSRemoting configures LocalAccountTokenFilterPolicy + WinRM-Any rule** (drop `07-client-enable-psremoting.png` here)
+**Screenshot 07: Client (lsavage-win11, champuser): Enable-PSRemoting configures LocalAccountTokenFilterPolicy + WinRM-Any rule**
 
 <img width="1495" height="1059" alt="07-client-enable-psremoting" src="https://github.com/user-attachments/assets/519e42dc-01a9-4fb1-843f-9fcc164f9173" />
 
 ### Probe the port before trusting a module error
 
-> 📸 **08 — TCP probe: 5985 open on .20 and .21** (drop `08-winrm-port-probe.png` here)
+**Screenshot 08: TCP probe: 5985 open on .20 and .21**
 
 <img width="557" height="94" alt="08-winrm-port-probe" src="https://github.com/user-attachments/assets/38e458cb-b4a3-4f84-b226-3e354262661e" />
 
@@ -155,11 +155,11 @@ ansible -i inventory.ini windows -m win_ping
 ansible -i inventory.ini windows -m ansible.windows.win_shell -a "hostname"
 ```
 
-> 📸 **09 — win_ping returns pong for dc and client** (drop `09-win-ping-first-contact.png` here)
+**Screenshot 09: win_ping returns pong for dc and client**
 
 <img width="583" height="236" alt="09-win-ping-first-contact" src="https://github.com/user-attachments/assets/266c48a4-a9ae-43d9-a4cc-7318ecefe73f" />
 
-> 📸 **10 — win_shell hostname returns WIN-7A8NTFQTR7H (dc) and DESKTOP-8QM7O7H (client)** (drop `10-win-shell-hostname.png` here)
+**Screenshot 10: win_shell hostname returns WIN-7A8NTFQTR7H (dc) and DESKTOP-8QM7O7H (client)**
 
 <img width="568" height="202" alt="10-win-shell-hostname" src="https://github.com/user-attachments/assets/87a1cf2c-ea2b-4054-a8e5-51d4ef56e687" />
 
@@ -255,7 +255,7 @@ The `tags: [verify]` line is the one change I made to the guide's version (see P
 
 The playbook ran once against a fresh DC disk, finishing with `ok=8 changed=8 failed=0 skipped=1`. The skipped task was the feature-install reboot, which Windows did not ask for. I did not run it a second time: on a machine that is already a domain controller, `microsoft.ad.domain` can miss the existing state and attempt a second promotion. That corrupts NTDS, and the only reliable fix is rebuilding the disk from the golden image.
 
-> 📸 **11 — build-domain.yml run: forest task changed, verify task prints "domain controller for lsavage.local"** (drop `11-build-domain-run.png` here)
+**Screenshot 11: build-domain.yml run: forest task changed, verify task prints "domain controller for lsavage.local"**
 
 <img width="1106" height="229" alt="11-build-domain-run" src="https://github.com/user-attachments/assets/f7b6ebe4-82b8-4fd1-9f46-b7c36210d5a8" />
 
@@ -266,7 +266,7 @@ ansible-playbook -i inventory.ini build-domain.yml --tags verify -v
 nc -zv -w 3 192.168.122.20 389
 ```
 
-> 📸 **12 — Verify task only (--tags verify -v) prints "domain controller for lsavage.local"; LDAP 389 open** (drop `12-dc-post-promotion.png` here)
+**Screenshot 12: Verify task only (--tags verify -v) prints "domain controller for lsavage.local"; LDAP 389 open**
 
 <img width="1113" height="290" alt="12-dc-post-promotion" src="https://github.com/user-attachments/assets/f3093af5-a27e-4252-827c-c5df3fe26cfb" />
 
@@ -319,7 +319,7 @@ A Windows machine finds its domain through DNS. So the client is renamed first, 
 
 **Why `reboot: false` with a separate `win_reboot`:** The module's built-in reboot waits only 600 seconds. A Windows 11 guest that is unlocking BitLocker and building a domain profile can take longer than that. When it does, the task reports `Timed out waiting for last boot time check` even though the join succeeded. Doing the reboot with `win_reboot` and `reboot_timeout: 1200` avoids that false failure.
 
-**Idempotency:** On the first run the join task reports `changed`. On the second run it reports `ok` with `"changed": false`, because the machine is already a member of the domain. The second run's recap still shows `changed=2`, and both changes are expected. The "Reboot so domain membership takes effect" task has no `when:`, so it reboots on every run. `win_powershell` always reports `changed`, because Ansible cannot tell whether a script changed anything. The join task is the one that has to settle to `ok`, and it did.
+**Running it twice:** On the first run the join task reports `changed`. On the second run it reports `ok` with `"changed": false`, because the machine is already a member of the domain. The second run's recap still shows `changed=2`, and both changes are expected. The "Reboot so domain membership takes effect" task has no `when:`, so it reboots on every run. `win_powershell` always reports `changed`, because Ansible cannot tell whether a script changed anything. The join task is the one that has to settle to `ok`, and it did.
 
 Both runs used `-v`, so the verify task's `"joined lsavage.local"` appears in the playbook output. Run 1 connected as the image's local `champuser` account, because the domain logins in `host_vars` do not work until the client has joined. Run 2 used no overrides, so it logged in as `lsavage\Administrator` from `host_vars`.
 
@@ -327,11 +327,11 @@ The guide warns that a local account on a domain member can fail with `0xC000040
 
 The playbook could report a clean `changed=0` on later runs with `when: <join result>.reboot_required` on the reboot task and `changed_when: false` on the verify task. I kept the guide's version unchanged so it matches what the rubric checks.
 
-> 📸 **13 — join-domain.yml run 1 (champuser override): join changed, verify prints "joined lsavage.local", failed=0** (drop `13-join-domain-run1.png` here)
+**Screenshot 13: join-domain.yml run 1 (champuser override): join changed, verify prints "joined lsavage.local", failed=0**
 
 <img width="1111" height="166" alt="13-join-domain-run1" src="https://github.com/user-attachments/assets/69184f5a-dcff-4cb0-9332-9dca892bc8d2" />
 
-> 📸 **14 — join-domain.yml run 2 (host_vars domain login): join ok / changed false** (drop `14-join-domain-run2.png` here)
+**Screenshot 14: join-domain.yml run 2 (host_vars domain login): join ok / changed false**
 
 <img width="1106" height="166" alt="14-join-domain-run2" src="https://github.com/user-attachments/assets/03ae1a96-b8c9-4ccc-afdb-dd56bf77c4cb" />
 
@@ -349,23 +349,23 @@ ansible-playbook -i inventory.ini join-domain.yml   # join the Windows 11 client
 bash ../tests/smoke.sh lsavage vms                  # prove the Windows guests answer
 ```
 
-> 📸 **15 — win_ping pong for both hosts after the join (domain credentials from host_vars)** (drop `15-win-ping-after-join.png` here)
+**Screenshot 15: win_ping pong for both hosts after the join (domain credentials from host_vars)**
 
 <img width="699" height="223" alt="15-win-ping-after-join" src="https://github.com/user-attachments/assets/6599eeb1-9495-4d5d-a7c2-4cada1793ab1" />
 
-> 📸 **16 — tests/smoke.sh lsavage vms: both domains running and stable, WinRM answering, all smoke tests passed** (drop `16-smoke-vms.png` here)
+**Screenshot 16: tests/smoke.sh lsavage vms: both domains running and stable, WinRM answering, all smoke tests passed**
 
 <img width="641" height="199" alt="16-smoke-vms" src="https://github.com/user-attachments/assets/10fb7574-627e-417a-b798-207ddd61e12f" />
 
-> 📸 **17 — virsh list --all showing both VMs** (drop `17-virsh-list.png` here)
+**Screenshot 17: virsh list --all showing both VMs**
 
 <img width="481" height="152" alt="17-virsh-list" src="https://github.com/user-attachments/assets/149257c6-4374-4545-a30c-3d322aa4e69b" />
 
-> 📸 **18 — Client System properties: client.lsavage.local, domain lsavage.local** (drop `18-client-system-properties.png` here)
+**Screenshot 18: Client System properties: client.lsavage.local, domain lsavage.local**
 
 <img width="516" height="567" alt="18-client-system-properties" src="https://github.com/user-attachments/assets/5f821d7c-3e1c-418a-913e-33dfee940d6d" />
 
-> 📸 **19 — git log, origin remote, inventory.ini not tracked, repo URL** (drop `19-git-log-remote.png` here)
+**Screenshot 19: git log, origin remote, inventory.ini not tracked, repo URL**
 
 <img width="1098" height="246" alt="19-git-log-remote" src="https://github.com/user-attachments/assets/ed8a3443-7767-4cce-8072-7de2455f4f71" />
 
@@ -382,21 +382,19 @@ bash ../tests/smoke.sh lsavage vms                  # prove the Windows guests a
 | 5 | `virt-viewer` on the lab host failed with `cannot open display`. Remote Desktop Connection rejected `spice://127.0.0.1:3003` as an invalid computer name. | The SSH session has no X display, and SPICE is not RDP. SPICE also listens only on the host's 127.0.0.1. | Opened an SSH tunnel (`ssh -L 3003:127.0.0.1:3003 -L 3005:127.0.0.1:3005`) and connected with Remote Viewer (virt-viewer for Windows) to `spice://127.0.0.1:3003` and `:3005`. |
 | 6 | The `host_vars` logins could not be used for first contact, the domain build, or the first join run. | `Administrator@lsavage.local` and `lsavage\Administrator` do not exist until the domain does. The images use different local accounts (`Administrator`, `champuser`). | Passed each image login on the command line with `-e ansible_user=... -e ansible_password=...`, so `inventory.ini` and `host_vars` stayed exactly as the rubric expects. From the post-promotion check onward, every run used `host_vars` with no overrides. |
 | 7 | The "Enable Administrator" task in `build-domain.yml` changes the DC Administrator's password in the middle of the play. Every later task would reconnect with the old password and fail. | The play connects with the image password (`ChamplainWaze!`) and then changes it to `Lab-Domain-2026`. | Before the playbook, ran a one-time ad-hoc `net user Administrator 'Lab-Domain-2026'` using the image login, then confirmed it with `win_ping`. Then ran the playbook once with `-e ansible_user=Administrator` and the group_vars password. The task sets the same value again, so the connection never broke. |
-| 8 | The first `build-domain.yml` run showed the verify task as `changed` but not its "domain controller for lsavage.local" message. | Ansible's default output does not print what `win_powershell` returns, and re-running the whole playbook on a promoted DC risks a second promotion. | Tried `--start-at-task 'Verify this VM*' --step`: no task matched, so nothing ran. Then added `tags: [verify]` to the verify task, confirmed with `--list-tasks` that it was the only tagged task, and ran `--tags verify -v` (📸 12). Both `join-domain.yml` runs used `-v` from the start. |
+| 8 | The first `build-domain.yml` run showed the verify task as `changed` but not its "domain controller for lsavage.local" message. | Ansible's default output does not print what `win_powershell` returns, and re-running the whole playbook on a promoted DC risks a second promotion. | Tried `--start-at-task 'Verify this VM*' --step`: no task matched, so nothing ran. Then added `tags: [verify]` to the verify task, confirmed with `--list-tasks` that it was the only tagged task, and ran `--tags verify -v` (Screenshot 12). Both `join-domain.yml` runs used `-v` from the start. |
 | 9 | `ansible-inventory` and every ad-hoc command printed `[WARNING]: Found both group and host with same name: dc`. | The guide names both the group `[dc]` and its host `dc`. | Left as is. It is only a warning: `hosts: dc` and `-i inventory.ini dc` still reach the DC, and renaming it would break the guide's naming that the rubric checks. |
-| 10 | The first `smoke.sh lsavage vms` run failed with `WinRM 192.168.122.20:5985 did not answer` on both VMs, even though `nc` showed 5985 open and `win_ping` worked. | The adapted probe sent a `curl -X POST` with no body to `/wsman`. WinRM answers that with `411 Length Required`, which the probe did not accept. A GET returns `405`, and only a POST with a body returns the `401` the probe looks for. | Changed the probe to `curl -X POST -d ''` (Content-Length: 0), which returns `401` from a live WinRM listener. The re-run passed (📸 16). Committed as `a0ea266`. |
+| 10 | The first `smoke.sh lsavage vms` run failed with `WinRM 192.168.122.20:5985 did not answer` on both VMs, even though `nc` showed 5985 open and `win_ping` worked. | The adapted probe sent a `curl -X POST` with no body to `/wsman`. WinRM answers that with `411 Length Required`, which the probe did not accept. A GET returns `405`, and only a POST with a body returns the `401` the probe looks for. | Changed the probe to `curl -X POST -d ''` (Content-Length: 0), which returns `401` from a live WinRM listener. The re-run passed (Screenshot 16). Committed as `a0ea266`. |
 | 11 | `gh repo create --public --source=. --push` created the repository, but the push failed with `Permission denied (publickey)`. | `gh` set an SSH remote, and this lab host has no SSH key on my GitHub account. | Switched the remote to HTTPS (`git remote set-url origin https://github.com/wetzel7/SYS-350-ansible-lab.git`) and pushed once through gh's credential helper, without changing the global git config. Then confirmed that the repository is public, opens anonymously (HTTP 200), matches the local `main`, and does not contain `ansible/inventory.ini`. |
 
 ---
 
 ## 9. Reflection
 
-_Draft to edit in your own voice:_
+Having Terraform write the inventory saved a lot of work. Terraform already knew the IP addresses, the domain name and the subnets, so I never had to type an address into Ansible. It also meant that when the inventory was wrong, I fixed `main.tf` or `terraform.tfvars` and re-applied instead of editing `inventory.ini` by hand.
 
-The most useful idea in this lab was the split between what Terraform knows and what Ansible does. Terraform already had the IP addresses, the domain name, and the subnets, so having it write `inventory.ini` meant I never typed an address into Ansible. It also made "never hand-edit the inventory" a natural rule: when something was wrong, the fix belonged in `main.tf` or `terraform.tfvars`.
+Most of the trouble I ran into came from credentials, not from Ansible itself. The logins in `host_vars` are the right ones for the finished domain, but they don't exist until the domain does, and `build-domain.yml` changes the Administrator password partway through the play. I planned which account to use at each stage before running anything and passed the temporary logins with `-e`. That way I never had to edit `host_vars` or the inventory to get past a step.
 
-Most of my problems were not Ansible problems. They came from identity and timing: which account exists at which point in the build. The `host_vars` logins are correct for the finished domain but can't work before it exists, and the domain build changes the very password it connects with. Working out a credential timeline before running anything, and passing temporary logins with `-e` rather than editing files, kept the configuration clean and the runs predictable.
+I also learned what it means for a playbook to be safe to run twice. The join task reported `changed` on the first run and `ok` on the second, but `win_shell`, `win_powershell` and the unconditional reboot report `changed` every time. So a PLAY RECAP with changes in it doesn't automatically mean something is wrong; you have to look at which tasks changed. The warning about never re-running the forest task also showed me that not every module can be trusted to be safe on a second run. Instead of re-running the whole playbook to check the DC, I tagged the verify task and ran just that.
 
-The lab also made idempotency concrete. The join reported `changed` once and `ok` after that, while `win_shell`, `win_powershell` and an unconditional reboot report `changed` every time. Reading a PLAY RECAP now means checking which tasks changed, not just the total. The warning about never re-running the forest task showed that "idempotent" is a property each module has to earn, so I tagged the verify task to re-check the DC safely instead of re-running the whole play.
-
-If I did this again, I would run every playbook with `-v` and save each run to a log from the start. That way the verify message appears in the first run's output, and I wouldn't have needed the tag workaround.
+Next time I would run every playbook with `-v` and save the output to a log from the start. Then the verify message would have been in the first run's output, and I wouldn't have needed the tag workaround.
